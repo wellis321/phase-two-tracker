@@ -80,12 +80,12 @@ class D:
 def family():
     d = D('pp-family', 400, 'The Power Platform tools around one shared set of data', [
         'The data sits in one place, such as Microsoft Lists or Dataverse.', 'Power Apps gives people screens to see and change it.',
-        'Power Automate reacts to changes and does the follow-up work.', 'Power BI turns it into charts that answer questions.',
+        'Power Automate reacts to changes and does the follow-up work.', 'Power BI makes dashboards. We do without it and build our own overview.',
         'Power Pages lets people outside the organisation reach what they are allowed to.'])
     d.box(290, 118, 180, 90, 'Your data', ['Lists or Dataverse'], on=[0])
     d.box(30, 28, 190, 70, 'Power Apps', ['screens'], on=[1])
     d.box(540, 28, 190, 70, 'Power Automate', ['background work'], on=[2])
-    d.box(30, 232, 190, 70, 'Power BI', ['dashboards'], on=[3])
+    d.box(30, 232, 190, 70, 'Power BI', ['not in our toolkit'], on=[3])
     d.box(540, 232, 190, 70, 'Power Pages', ['external websites'], on=[4])
     d.arrow(220, 78, 290, 128, [1]); d.arrow(470, 128, 540, 78, [2]); d.arrow(290, 198, 220, 252, [3]); d.arrow(540, 252, 470, 198, [4])
     d.save()
@@ -184,18 +184,76 @@ def flow():
     d.text(380, 98, 'yes', 13, G, True); d.text(380, 220, 'no', 13, G, True)
     d.save()
 
-def report():
-    d = D('pp-report', 340, 'Data moving from a list into a Power BI model, report and viewers', [
-        'The list holds the live records.', 'A refresh copies the data into the report model, where columns are checked.',
-        'Measures and visuals answer the questions.', 'Viewers with access see it, as it was at the last refresh.'])
-    for i, (t, sub) in enumerate([('List', 'live records'), ('Model', 'a copy'), ('Report', 'visuals'), ('Viewers', 'need access')]):
-        x = 20 + i * 190
-        d.box(x, 80, 150, 100, t, [sub], on=[i])
+def chain(name, title, boxes, caps, h=340, notes=()):
+    d = D(name, h, title, caps)
+    n = len(boxes); w = 150; gap = (720 - n * w) / (n - 1)
+    for i, (t, sub) in enumerate(boxes):
+        x = 20 + i * (w + gap)
+        d.box(int(x), 80, w, 100, t, [sub], on=[i])
         if i:
-            d.arrow(x - 40, 130, x, 130, [i])
-    d.show([1, 2, 3], 285, 215, 'data as at 07:00', 13, G, True)
-    d.show([2, 3], 475, 215, 'Open requests: 12', 14, INK, True)
+            d.arrow(int(x - gap), 130, int(x), 130, [i])
+    for steps, x, text in notes:
+        d.show(steps, x, 218, text, 13.5, G, True)
     d.save()
+
+def journey():
+    d = D('pp-journey', 340, 'The build journey from lists to a web front, each stage added to the last', [
+        'Module 2: we design three linked lists.', 'Module 3: we put an app on top of them.', 'Module 4: automations act on changes.',
+        'Module 5: we show what is going on.', 'Module 6: we open a private web front.', 'Module 7: we test it and look after it.'])
+    for i, (t, sub) in enumerate([('Lists', 'data'), ('App', 'screens'), ('Flows', 'actions'), ('Overview', 'numbers'), ('Website', 'outside'), ('Care', 'launch')]):
+        x, y = 20 + i * 122, 190 - i * 28
+        d.rect(x, y, 110, 250 - y)
+        d.rect(x, y, 110, 250 - y, TINT, G, 2, 'fd ' + d._vis(list(range(i, 6))))
+        d.text(x + 55, y + 22, t, 14, INK, True); d.text(x + 55, y + 40, sub, 12, MUTED)
+    d.save()
+
+def save_path():
+    chain('pp-save', 'A form checks input, saves it and tells the person what happened',
+          [('Form', 'person types'), ('Check', 'complete?'), ('List', 'row saved'), ('Message', 'what happened')],
+          ['A person fills in the form.', 'Required fields are checked. Save stays disabled until they are complete.',
+           'SubmitForm writes one row to the list.', 'A message says whether it worked and what happens next.'])
+
+def reminder():
+    chain('pp-reminder', 'A weekly flow finds overdue reviews and tells the owners',
+          [('Monday 08:00', 'schedule'), ('Get items', 'filtered'), ('Overdue', '2 of 6'), ('Owner', 'one message')],
+          ['The schedule starts the flow. Nobody has to remember.', 'It asks only for resources whose review date has passed.',
+           'Two of the six resources come back.', 'Each owner gets one message with what to do.'])
+
+def errors():
+    d = D('pp-errors', 390, 'A failure path that tells the owners when the main steps fail', [
+        'The main steps run inside a scope called Try.', 'On a good day they succeed and the flow ends.',
+        'On a bad day a step inside Try fails.', 'The second scope runs only then, and tells the owners.'])
+    d.box(40, 80, 200, 90, 'Try', ['the main steps'], on=[0, 2])
+    d.box(500, 40, 220, 80, 'Finished', ['succeeded'], on=[1])
+    d.box(500, 190, 220, 90, 'Tell the owners', ['runs after failure'], on=[3])
+    d.arrow(240, 105, 500, 80, [1]); d.arrow(240, 145, 500, 235, [3])
+    d.text(360, 78, 'success', 13, G, True); d.text(360, 214, 'failed or timed out', 13, G, True)
+    d.show([2], 140, 200, 'a step fails', 14, INK, True)
+    d.save()
+
+def dashboard():
+    d = D('pp-dashboard', 390, 'Rows are counted and drawn as numbers and bars', [
+        'The list holds one row per request.', 'The app keeps only the open ones.', 'It counts them for each category.', 'Each count is drawn as a bar with its number.'])
+    for i, (t, st) in enumerate([('Equipment', 'open'), ('Access', 'open'), ('Equipment', 'done'), ('Training', 'open'), ('Equipment', 'open')]):
+        y = 40 + i * 50
+        d.rect(30, y, 240, 40); d.text(40, y + 25, t, 13, anchor='start'); d.text(260, y + 25, st, 12, MUTED, anchor='end')
+        if st == 'open':
+            d.rect(30, y, 240, 40, 'none', G, 2.5, 'hl ' + d._vis([1, 2]))
+    d.text(560, 60, 'Open by category', 15, INK, True)
+    for i, (t, n) in enumerate([('Equipment', 2), ('Access', 1), ('Training', 1)]):
+        y = 90 + i * 60
+        d.text(440, y + 20, t, 13, anchor='end')
+        d.show([2, 3], 460, y + 20, str(n) if False else '', 13)
+        d.rect(455, y, n * 90, 30, G, G, 1, 'fd ' + d._vis([3]))
+        d.show([2, 3], 455 + n * 90 + 18, y + 20, str(n), 15, INK, True)
+    d.arrow(290, 160, 350, 160, [2])
+    d.save()
+
+def pages_build():
+    chain('pp-pages-build', 'A website form adds a row to Dataverse and the team deals with it',
+          [('Visitor', 'signs in'), ('Web form', 'Power Pages'), ('Dataverse', 'new row'), ('Our team', 'acts on it')],
+          ['A visitor signs in to the private test site.', 'They send a short request through the form.',
+           'A row is saved in a Dataverse table, not our SharePoint list.', 'The team picks it up. Joining the two needs a licence check.'])
 
 def pages_security():
     d = D('pp-pages-security', 420, 'Anonymous visitors see public pages; signed in people see only their own records', [
@@ -224,6 +282,6 @@ def environments():
     d.text(250, 92, 'solution', 11.5, MUTED); d.text(250, 170, 'fixes', 11.5, MUTED); d.text(510, 112, 'solution', 11.5, MUTED)
     d.save()
 
-for f in (family, static_dynamic, relationships, permissions, screens, delegation, flow, report, pages_security, environments):
+for f in (family, static_dynamic, relationships, permissions, screens, delegation, flow, pages_security, environments, journey, save_path, reminder, errors, dashboard, pages_build):
     f()
 print('diagrams written')

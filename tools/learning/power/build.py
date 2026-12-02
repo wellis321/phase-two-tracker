@@ -4,11 +4,11 @@ import glob, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, '..', '..', '..', 'sql', 'power_platform_course.sql')
-TITLE = 'Build It Yourself: Power Apps, Automate, BI and Pages'
-DESC = ('Learn the Microsoft Power Platform by building one real thing: a Team Hub that grows from a well designed '
-        'list into an app, automated workflows, a live dashboard and, if you need it, a web facing site. For people '
-        'who are comfortable with SharePoint and Microsoft Lists and want to move from static pages to data driven '
-        'services. Every lesson ends with something to build.')
+TITLE = 'Build It Together: Power Apps, Power Automate and Power Pages'
+DESC = ("I've put this course together so we can learn our new tools by doing real work with them. We build one thing, "
+        'a Team Hub, a piece at a time: linked lists, an app, automations, an overview and a web front with Power Pages. '
+        'It assumes you are comfortable with SharePoint and Microsoft Lists. Do the lessons in order, because each one '
+        'builds on the last, and check what you have made before moving on.')
 
 def q(s):
     return "'" + s.replace('\\', '\\\\').replace("'", "\\'").replace('\n', '\\n') + "'"

@@ -2,43 +2,43 @@
 > Notifications, approvals, reminders and decisions, built so that they fail loudly and survive staff changes.
 === Triggers and actions: your first flow
 summary: Every automation starts with something happening and continues with steps.
-## The shape of every flow
+## Where we are
 
-An automation in Power Automate is called a **flow**. It has a **trigger** (what starts it) and **actions** (what it then does).
+We have a working app. Right now someone still has to open it to notice a new request. Let's fix that.
+
+## Trigger, then actions
+
+An automation is called a **flow**. A **trigger** starts it and **actions** follow.
 
 ![A new request triggers a flow that checks the cost, asks for approval when needed and tells the requester](local:pp-flow.svg)
 
-Three common kinds of cloud flow:
-
-- **Automated:** starts when something happens, for example a new list item.
-- **Instant:** starts when a person presses a button, including one in your app.
-- **Scheduled:** starts at set times.
-
-There are also **desktop flows**, which mimic clicking in applications. They suit old systems with no connector, need extra licensing for many uses, and break when screens change.
+Cloud flows can be **automated** (something happens), **instant** (someone presses a button) or **scheduled** (at set times). There are also **desktop flows**, which mimic clicking in old applications; we won't need them.
 
 ## Build "tell the team"
 
-1. Go to **make.powerautomate.com** and create an **automated cloud flow**.
-2. Trigger: SharePoint **When an item is created**. Choose your site and Requests list.
-3. Action: **Post message in a chat or channel** (Teams), or **Send an email**.
-4. In the message, insert **dynamic content**: values from the trigger such as Title, Priority and the link to the item.
-5. Save and test.
+1. At **make.powerautomate.com**, create an **automated cloud flow** called `TeamHub - New request`.
+2. Trigger: SharePoint **When an item is created**, pointing at Requests.
+3. Action: **Post message in a chat or channel** in Teams, or **Send an email**.
+4. Add **dynamic content** from the trigger: Title, Priority and the link to the item.
+5. Save, then test.
 
-## Connections
-
-The first time you use a connector you sign in, creating a **connection**. In an automated flow the actions usually run **as that connection's account**. So messages come from you, and the flow can only do what you can.
+The first time you use a connector you sign in, creating a **connection**. The flow acts as that account, so messages come from you and it can only do what you can.
 
 ::: try
-Build the flow, add a request in your app and watch it run. Open **run history** and click a run: every step shows its inputs and outputs. Notice how long it took to start. Use your own chat or a test channel so nobody else is spammed.
+Add a request from your app and watch the flow run. Open **run history** and look inside a run. Send test messages to yourself or a test channel, please, not the whole team.
 :::
 
 ::: remember
-**Trigger** starts it. **Actions** do it. **Run history** tells you what really happened.
+**Trigger** starts it, **actions** do it, **run history** tells us what really happened.
 :::
 
 ::: repairs
-Which events about a repair enquiry would you want to trigger a message, and which would just become noise?
+Which events about an enquiry deserve a message, and which would just be noise?
 :::
+
+## Before we move on
+
+1. Adding a request in the app sends you a message.
 ???
 What is a trigger?
 + The event that starts a flow
@@ -57,41 +57,46 @@ Where do you look to see why a flow did not behave as expected?
 ! Run history is the diagnostic record of a flow.
 === Approvals, conditions and loops
 summary: Let the flow ask a person, wait for the answer and act on it.
-## Decisions
+## Where we are
 
-A **condition** splits the flow:
+We now hear about new requests. Next, bigger ones should wait for a person to say yes.
 
-- **If** Estimated cost is greater than 100, ask for approval.
-- **Otherwise** move straight to In progress.
+## Add a decision
 
-## Approvals
+After the trigger, add a **condition**: is Estimated cost greater than 100? If not, update the item's Status to "In progress".
 
-Use **Start and wait for an approval**. Choose the type (for example first to respond), give a clear title, name the approver and include the details and item link. The approver can answer in Teams, Outlook or the approvals area. The flow **pauses** until they do.
+## Add an approval
 
-After it, add a condition on the **Outcome**:
+In the "yes" branch add **Start and wait for an approval**. Pick "first to respond", write a clear title, name yourself as approver and include the details and link. The approver can answer in Teams or Outlook. The flow **pauses** until they do.
 
-- **Approve:** update the item's status to In progress and tell the requester.
-- **Reject:** update the status and send the approver's comments.
+Then check the **Outcome**:
+
+- **Approve:** set Status to "In progress" and tell the requester.
+- **Reject:** set Status to "Waiting" and send the approver's comments.
 
 ## Plan for silence
 
-A flow run cannot wait for ever: runs are limited to **30 days**. Decide what happens if nobody answers: set a **timeout** on the approval step and add a path that reminds or escalates.
+A run can't wait for ever: the limit is **30 days**. Set a **timeout** on the approval and add a path that reminds or escalates.
+
+## A trap to avoid
+
+A flow triggered when an item is **created or modified** that then **updates** that item will set itself off again and again. Ours uses "created" for that reason.
 
 ## Loops
 
-**Apply to each** repeats steps for every item in a set, such as emailing the owner of each overdue resource. Loops over large sets are slow and use up your allowance of actions, so filter **before** the loop.
-
-## The endless loop trap
-
-A flow triggered **when an item is created or modified** that then **updates that item** triggers itself again, and again. Use "created" where you can, or add a **trigger condition** or a check so that your own update does not start another run.
+**Apply to each** repeats steps for each item in a set. Filter before looping, because every pass uses up actions.
 
 ::: try
-Add Category, cost condition and approval to your flow, naming yourself as approver. Test approve and reject. Add a rejection path that includes comments. Write down what should happen after 7 days of silence, then implement it with the step's timeout settings and a path that runs after a timeout.
+Build the condition and approval. Test approve, then reject with a comment. Decide what should happen after seven days of silence and build it.
 :::
 
 ::: repairs
-An approval for urgent work sits with someone on leave. Describe the escalation you would build and who should agree to it.
+Urgent work sits with someone on leave. Who should it go to next, and who agrees that?
 :::
+
+## Before we move on
+
+1. Requests over 100 wait for approval; smaller ones move straight on.
 ???
 What happens at "Start and wait for an approval"?
 + The flow pauses until someone responds or it times out
@@ -110,43 +115,41 @@ Why can a "created or modified" trigger be risky?
 ! The hazard is a self-triggering loop.
 === Scheduled reminders and keeping content fresh
 summary: Use a schedule to chase overdue requests and out of date resources automatically.
-## Solving the stale page problem
+## Where we are
 
-Static content goes stale because nobody is prompted. Your Resources list has a **Review date**, so the system can do the prompting.
+Our flows react to people. Now let's have one that works to a timetable, so our resources don't go stale the way our pages have.
 
-## The weekly review flow
+![Every Monday the flow finds resources past their review date and sends each owner one message](local:pp-reminder.svg)
 
-1. **Recurrence** trigger: every Monday at 08:00. Set the **time zone**, or it may run on UTC time.
-2. **Get items** from Resources, using a **filter query** so SharePoint returns only those past review:
+## Build the weekly review
+
+1. Create a **scheduled** flow, `TeamHub - Weekly review`, every Monday at 08:00. Set the **time zone**.
+2. Add SharePoint **Get items** on Resources with this **filter query**:
 
 ```
 ReviewDate le '@{utcNow('yyyy-MM-dd')}'
 ```
 
-3. For each, find the category owner and send **one** message.
-4. Better still, collect the items into one summary per person.
+3. For each result, find the category owner and send a message.
+4. Better still, gather them into **one** summary per person.
 
-The filter query uses the column's **internal name**, and `le` means "less than or equal to".
+The query uses the column's **internal name**, and `le` means "less than or equal to". Without extra settings, **Get items** returns at most 100 rows.
 
-## Filter early
+## Be kind to inboxes
 
-Asking for only what you need is faster, cheaper and avoids the default limit on how many items **Get items** returns (100 unless you change the settings).
-
-## Be kind
-
-Automated messages are easy to create and easy to ignore. Send fewer, make each one actionable, include the link, and give people a way to say "done".
+Fewer messages, each one saying why you got it and what to do, with a link.
 
 ::: try
-Build the weekly flow, using **Test** to run it now. Check that only your two out of date resources are found. Then change it to send **one** message listing both.
-:::
-
-::: tip
-Add a sentence to every automated message: **why** the person received it and **what to do**.
+Use **Test** to run it now. It should find exactly your two out of date resources. Then change it to send one message listing both.
 :::
 
 ::: repairs
-Which repairs information has a "must be checked by" date? Who should be told, how early, and what should happen if they do nothing?
+Which repairs information has a "must be checked by" date? How early should the owner hear?
 :::
+
+## Before we move on
+
+1. A Monday reminder that finds only what is overdue.
 ???
 Why use a filter query on Get items?
 + To retrieve only the rows needed, which is faster and avoids limits
@@ -165,46 +168,48 @@ What makes an automated reminder more likely to be acted on?
 ! Noise teaches people to ignore messages.
 === Errors, testing and ownership
 summary: What separates a clever demo from an automation the organisation can depend on.
-## Things will fail
+## Where we are
 
-A mailbox is full, a column is renamed, a password changes, a person leaves. Decide in advance how you will **know**.
+Three automations work on a good day. Now let's plan for the bad ones.
 
-## Handle failure
+![When a step fails, a second path tells the owners instead of the failure passing unnoticed](local:pp-errors.svg)
 
-Each step has **Configure run after** settings: a step can run when the previous one **succeeded, failed, was skipped or timed out**. A common pattern:
+## Catch failures
 
-1. Put the main steps inside a **Scope** called Try.
-2. Add a second scope, set to run only if Try **failed** or **timed out**.
+Each step has **Configure run after** settings: it can run when the one before **succeeded, failed, was skipped or timed out**.
+
+1. Put the main steps in a **Scope** called Try.
+2. Add a second scope that runs only if Try **failed** or **timed out**.
 3. In it, message the flow's owners with a link to the run.
 
 ## Test like a pessimist
 
-- Empty optional fields.
-- An approver who rejects, and one who ignores.
-- Many items at once.
-- Special characters and very long text.
-- Running it twice: does anything get duplicated?
+Empty fields, a rejection, no answer at all, many items at once, odd characters, and running twice.
 
-## Ownership is the big risk
+## Ownership
 
-A flow built by one person and running on their account stops working or becomes unmanageable when they leave or their access changes.
+A flow that lives in one person's account is a risk to all of us.
 
-- Add **co-owners**.
-- Where your organisation allows, use an agreed **service account** or similar for important automations, following its rules.
-- Write a short **description** of what the flow does, who owns it and what depends on it.
-- Watch for flows being switched off after repeated failures or long inactivity: read the warning emails.
+- Add a **co-owner** to every flow.
+- For important ones, use an agreed shared or service account if our organisation allows it.
+- Write a short **description**: what it does, who owns it, what depends on it.
+- Read the warning emails: flows can be switched off after repeated failures or long inactivity.
 
 ::: try
-Add a Try scope and a failure path to your approval flow. Force a failure (for example, send to an address that does not exist, or point an update at a missing item) and confirm you are told. Add a co-owner and a description.
+Add Try and failure scopes to your approval flow, force a failure and check you're told. Add a colleague as co-owner.
 :::
 
 ::: remember
-An automation nobody is watching is a process that can stop **silently**.
+An automation nobody watches can stop **silently**.
 :::
 
 ::: repairs
-An emergency alert flow fails on a Saturday. Who finds out, how, and what is the manual fallback?
+An emergency alert flow fails on a Saturday. Who finds out, and what's our manual fallback?
 :::
+
+## Before we move on
+
+1. Every flow has a co-owner, a description and a failure path.
 ???
 What does "Configure run after" let you do?
 + Choose what runs when an earlier step fails, times out or is skipped

@@ -1,43 +1,47 @@
 # Meet the Platform and Plan Your Build
-> What the Power Platform is, what your licence really lets you do, why a list plus an app beats a static page, and the project you will build across the course.
+> What the Power Platform is, what your licence really lets you do, why one list plus an app beats copies of a static page, and the project you will build across the course.
 === The Power Platform family: five tools and the data underneath
-summary: Power Apps, Power Automate, Power BI, Power Pages and Copilot Studio: what each is for and how they fit together.
-## One family, different jobs
+summary: What each tool is for, which ones we have, and how they work from the same data.
+## Why I've put this together
 
-The **Power Platform** is Microsoft's set of low-code tools. **Low-code** means you build mostly by choosing, dragging and writing short formulas rather than writing whole programs.
+We've built a lot of SharePoint pages and Microsoft Lists, and plenty of content that is copied from one place to another and then quietly goes out of date. We now have tools that can do better, and I'd like us to learn them by **building something real together** rather than reading about them.
+
+Across this course we'll build one thing, a **Team Hub**, a piece at a time. Every lesson adds to it, so please do them in order.
+
+![The build journey: a list, then an app, automations, a dashboard and a web front, each added to the last](local:pp-journey.svg)
+
+## The tools, in plain words
+
+**Low-code** means we build mostly by choosing, dragging and writing short formulas rather than writing whole programs.
 
 ![The Power Platform tools arranged around shared data, each doing a different job](local:pp-family.svg)
 
-- **Power Apps** builds the screens people use to see and change information: an app for a phone, tablet or browser.
-- **Power Automate** does the work in the background: when something happens, it carries out steps such as sending a message or asking for approval.
-- **Power BI** turns data into charts and dashboards that answer questions.
-- **Power Pages** builds websites that people **outside** your organisation can visit, as well as people inside it.
-- **Copilot Studio** builds chat assistants that answer questions from your content. It is mentioned at the end of the course.
+- **Power Apps** gives us the screens people use to see and change information, on a phone, tablet or browser.
+- **Power Automate** does the work in the background: when something happens, it sends the message or asks for the approval.
+- **Power Pages** lets us build a website that people **outside** the organisation can use. I believe we have it, and we'll confirm that before we rely on it.
+- **Power BI** makes dashboards. As far as I know we **don't** have it, so we'll make our own summaries another way.
+- **Copilot Studio** makes chat assistants. We'll only touch on it at the end.
 
 ## What joins them together
 
-All of them work with **data** held somewhere else. They reach it through **connectors**: ready-made links to services such as SharePoint, Outlook, Teams or Excel.
-
-Two places for data matter most to you:
-
-- **Microsoft Lists / SharePoint lists.** You already use these. They are included with Microsoft 365 and are a good start.
-- **Dataverse.** Microsoft's database service for the Power Platform. It is stronger on security, relationships and scale, and generally needs a paid licence.
-
-## The idea that changes everything
-
-A static page holds words that somebody typed. A **data driven** page holds a question: "show me the open requests for my team, newest first". The answer is worked out each time someone looks. Update the data once and every app, dashboard and message that uses it is up to date.
+They all work with **data** held somewhere else, reached through **connectors**: ready-made links to services such as SharePoint, Outlook and Teams. For us the data will mostly be in **Microsoft Lists**, which you already know. Power Pages keeps its data in **Dataverse**, Microsoft's database service, which we'll meet later.
 
 ::: remember
-Data in **one place**, many ways of seeing and acting on it. Every tool in this course follows that rule.
+Data in **one place**, many ways of seeing and acting on it. Everything we build follows that rule.
 :::
 
 ::: try
-Go to **make.powerapps.com** and sign in with your work account. Find the app launcher (the grid of squares, top left) and look for Power Automate and Power BI. Write down which of the tools open for you and which ask for a licence or trial. You will use this list in the next lesson.
+Let's find out what we actually have. Go to **make.powerapps.com** and sign in with your work account. Then open **make.powerautomate.com** and **make.powerpages.microsoft.com**. Write down which open normally, which ask you to start a trial and which refuse you. Please don't start a trial yet.
 :::
 
 ::: repairs
-Think of one piece of information about repairs that is currently copied into more than one SharePoint page or list. How many places would need changing if it changed today? That number is what a single data source reduces to one.
+Think of one piece of information about repairs that we copy into more than one page or list. If it changed today, how many places would need editing?
 :::
+
+## Before we move on
+
+1. You can say what Power Apps, Power Automate and Power Pages each do.
+2. You have your note of which tools open for you.
 ???
 Which tool would you choose to send a reminder automatically when a request has had no update for five days?
 + Power Automate
@@ -55,39 +59,39 @@ What is a connector?
 = Connectors are how the tools reach data and services without you writing integration code.
 ! In the Power Platform, a connector is software: the link between a tool and a service.
 === Licences: what you can do today, and what costs extra
-summary: Standard and premium connectors, Dataverse, Power BI sharing and Power Pages capacity, so you do not design something you cannot run.
-## Check before you design
+summary: Standard and premium connectors, Dataverse and Power Pages capacity, so we do not design something we cannot run.
+## Where we are
 
-The most common disappointment with these tools is building something and then finding that other people cannot use it without a paid licence. Spend one lesson on this now.
+You have a note of which tools open. Now let's understand why some things work for one person and not another, before we design anything.
 
 ## Standard and premium
 
-- **Standard connectors** (for example SharePoint, Outlook, Teams, Excel Online, Approvals) are generally included with Microsoft 365 for use in Power Apps and Power Automate.
-- **Premium connectors** (for example SQL Server, the generic **HTTP** action, many third-party systems and custom connectors) need a paid Power Apps or Power Automate licence.
-- **Dataverse** in its full form also needs paid licensing. (Dataverse for Teams is a smaller version included in some Microsoft 365 plans, limited to use inside Teams.)
+- **Standard connectors**, such as SharePoint, Outlook, Teams, Excel Online and Approvals, generally come with Microsoft 365 for use in Power Apps and Power Automate.
+- **Premium connectors**, such as SQL Server, the generic **HTTP** action, many outside systems and **Dataverse** in its full form, need paid Power Apps or Power Automate licences.
+- **Power Pages** is licensed **per website** by the number of visitors each month, with signed-in and anonymous visitors counted separately.
 
-## The other two tools
+Prices and rules change often, so treat this as a map. Microsoft's current **Power Platform Licensing Guide** is the authority.
 
-- **Power BI:** anyone can make reports for themselves with the free licence, but **sharing** them with colleagues normally needs a **Power BI Pro** licence for the people sharing and viewing, unless your organisation pays for certain larger capacity.
-- **Power Pages:** licensed **per website** by the number of visitors each month, with separate charges for signed-in and anonymous visitors. It uses Dataverse.
+## How I've designed around it
 
-Prices and rules change often. Treat this lesson as a map and Microsoft's current **Power Platform Licensing Guide** as the authority.
-
-## How to design around it
-
-This course builds the core project (list, app, automations) using **standard** connectors and SharePoint lists, so it can be done with an ordinary Microsoft 365 account that has Power Apps and Power Automate. The dashboard sharing and public website stages are marked as **may need a licence**. You can still learn them and decide with real information whether they are worth paying for.
+The heart of our project (lists, app and automations) uses **standard** connectors only. The web front uses Power Pages and Dataverse, so before anything goes live we need to confirm what our licence covers. You can still learn it and build a private version if a trial or licence is available to you.
 
 ::: remember
-A single premium connector makes the whole app premium for **everyone who uses it**, not just for you.
+One premium connector makes the whole app premium for **everyone who uses it**, not just for you.
 :::
 
 ::: try
-Open your Microsoft account page (**myaccount.microsoft.com**) and look at **Subscriptions** or licences. Then, in Power Apps, click the settings cog and look at your plan. Make a two column note: "I can use now" and "needs checking". In Power Automate, start to add an action and notice the **Premium** label on some connectors.
+Open **myaccount.microsoft.com** and look at your subscriptions. In Power Automate, start adding an action and notice which connectors carry a **Premium** label. Make a two column note, "we can use now" and "we need to check", and share it with the rest of us.
 :::
 
 ::: repairs
-Suppose a repairs app needs to read from a system that only has a web API. Which kind of connector would that need, and who would need to be licensed? Write the question you would put in a business case.
+Suppose we wanted our app to read from a system that only offers a web API. What kind of connector is that, and who would need licensing?
 :::
+
+## Before we move on
+
+1. You know that our core build avoids premium connectors.
+2. Your "need to check" list includes Power Pages visitor capacity.
 ???
 A flow uses SharePoint, Outlook and one premium connector. What follows?
 + The people it runs for need the appropriate paid licence
@@ -97,53 +101,61 @@ A flow uses SharePoint, Outlook and one premium connector. What follows?
 = Adding one premium connector changes the licensing requirement for the whole solution.
 ! Premium status applies to the whole app or flow, and affects those who use it.
 ???
-What should you do before promising colleagues a shared Power BI dashboard?
-+ Check which licences the viewers have
-- Nothing, sharing is always free
-- Print it instead
+What should we do before promising people a Power Pages website?
++ Check what visitor capacity our licence covers
+- Nothing, websites are always free
+- Print the pages instead
 - Move the data into Word
-= Sharing normally needs Pro licences or suitable capacity.
-! Free licences are mainly for your own use, so check before promising.
+= Power Pages is licensed by website and visitor numbers.
+! Check before promising, because public sites carry their own licensing.
 === From static pages to data driven: spotting the opportunities
 summary: How to tell which of your SharePoint pages and lists should become something dynamic, and which should be left alone.
-## Signs that something wants to be dynamic
+## Where we are
 
-Look for these in your current sites and lists:
+We know the tools and the limits. Now let's decide what is worth building.
+
+## Signs that something should be dynamic
+
+When I look across our sites and lists, these are the signs I'd like you to hunt for:
 
 - The **same information typed in several places**.
-- Pages somebody must **remember to update** ("last updated March").
-- A list that people use as a **form**, then email each other about.
-- A spreadsheet **copied** every month to make a chart.
-- Questions you answer repeatedly: "who owns this?", "where is the latest version?", "what is the status?"
+- Pages somebody has to **remember to update**.
+- A list used as a **form**, followed by emails about it.
+- A spreadsheet **copied** each month to make a chart.
+- Questions we answer again and again: "who owns this?", "where's the latest version?", "what's the status?"
 
-## And signs to leave it alone
+## And what to leave alone
 
-Not everything should become an app. A short policy page that changes once a year is fine as a page. An app is something to **maintain**: it needs an owner, testing when things change, and help for users.
+Not everything needs an app. A short page that changes once a year is fine as a page. Anything we build we also have to **look after**.
 
 Ask four questions about each candidate:
 
-1. **How often** does the information change?
+1. **How often** does it change?
 2. **How many people** read or enter it?
-3. **What goes wrong** today when it is out of date?
+3. **What goes wrong** when it's out of date?
 4. **Who would own** the new version in two years?
 
-## A simple shape for almost every solution
+## The shape we'll follow
 
-Nearly everything in this course follows the same four steps: **capture** information, **store** it once, **act** on it, **show** it.
+**Capture** information, **store** it once, **act** on it, **show** it.
 
-![A static page being copied and going stale, compared with one data source feeding a screen, a notification and a chart](local:pp-static-dynamic.svg)
+![A static page being copied and going stale, compared with one data source feeding a screen, a message and a chart](local:pp-static-dynamic.svg)
 
 ::: try
-Choose three real pages or lists you have made. Score each from 1 to 5 on the four questions above. Pick the one that scores high on change and pain and has a clear owner. Keep it as your "real world twin" for the course project.
+Pick three real pages or lists of ours and score each from 1 to 5 on those four questions. Keep the winner as your "real world twin": after each stage of the course, ask how you'd do the same for it.
 :::
 
 ::: tip
-Start with something **small, real and low risk**. Avoid anything containing sensitive personal information for your first build.
+Start small, real and low risk. Please keep sensitive personal information out of your first build.
 :::
 
 ::: repairs
-A page lists which contractor covers which area. It is copied into three team sites. Describe how a single list and a simple screen would change the work when a contractor changes.
+A page lists which contractor covers which area, and it's copied into three sites. How would one list and a simple screen change the day when a contractor changes?
 :::
+
+## Before we move on
+
+1. You've chosen one candidate and can say why.
 ???
 Which is the strongest candidate for becoming data driven?
 + Information that changes weekly, is copied into several places and causes mistakes when stale
@@ -162,46 +174,49 @@ Why consider who will own the app in two years?
 ! The issue is maintenance, not automatic deletion or access.
 === Your project: the Team Hub
 summary: The one thing you will build across the course, with user stories, a sketch and a plan before any tool is opened.
-## What you will build
+## Where we are
 
-A **Team Hub**: one place where colleagues can **ask for something**, see **what is happening** to it, and **find the right resource**. It replaces scattered pages and "can you send me..." emails.
+You have a real candidate in mind. For learning, though, we'll all build the **same** thing so we can help each other.
 
-By the end it will have:
+## The Team Hub
 
-- **Data:** a Requests list and a Resources list.
-- **App:** screens to browse, add and update.
-- **Automation:** notifications, an approval and a reminder.
-- **Dashboard:** what is open, how long things take.
-- **Web front (optional):** a view for people outside the team.
+One place where colleagues can **ask for something**, see **what's happening** to it and **find the right resource**. It replaces scattered pages and "can you send me..." emails.
 
-Change the subject to suit you (equipment requests, training bookings, template requests). Keep the structure. Use **made-up data** while you learn.
+- **Data:** Requests, Categories and Resources lists (module 2).
+- **App:** screens to browse, add and update (module 3).
+- **Automation:** messages, an approval and a reminder (module 4).
+- **Overview:** what's open and how long things take (module 5).
+- **Web front:** for people outside the team, with Power Pages (module 6).
+- **Looking after it:** testing, ownership and launch (module 7).
 
-## Plan before you build
+Please use **made-up data** while we learn.
 
-Write **user stories**: short sentences in the form "As a ___, I want ___, so that ___".
+## Plan before building
 
-- As a colleague, I want to raise a request in under a minute, so that I do not need to email anyone.
-- As a team member, I want to see my open requests, so that nothing gets forgotten.
+We'll write **user stories**: "As a ___, I want ___, so that ___".
+
+- As a colleague, I want to raise a request in under a minute, so that I don't need to email anyone.
+- As a team member, I want to see my open requests, so that nothing is forgotten.
 - As a manager, I want to approve requests over a certain size, so that spending is controlled.
-- As a manager, I want to see how long requests take, so that I can fix delays.
+- As a manager, I want to see how long requests take, so that we can fix delays.
 
-Then agree what is **out of scope** for version one. A small finished thing beats a large unfinished one.
-
-## Sketch the screens
-
-On paper, draw three boxes: **list of items**, **one item's details**, **add or edit**. Arrows between them. That sketch is most of your app design.
+Then we agree what's **out of scope** for the first version. A small finished thing beats a big unfinished one.
 
 ::: try
-Write your own five user stories and mark each **Must**, **Should** or **Could**. Sketch the three screens. Show them to one colleague and ask them what they would expect to happen when they press each button. Change the sketch before you change any software.
+Write five user stories of your own and mark each **Must**, **Should** or **Could**. On paper, sketch three screens: the list of items, one item's details, and add or edit. Ask a colleague what they'd expect each button to do, and change the sketch before touching any software.
 :::
 
 ::: remember
-The cheapest time to change your mind is on paper.
+The cheapest time to change our minds is on paper.
 :::
 
 ::: repairs
-Write one user story from the point of view of a tenant and one from a planner for a repairs enquiry. Where do they want different things?
+Write one story from a tenant's point of view and one from a planner's. Where do they want different things?
 :::
+
+## Before we move on
+
+1. Five stories, prioritised, and a three screen sketch. Keep them: we'll test against them in module 7.
 ???
 Which is a well formed user story?
 + As a colleague, I want to see the status of my request, so that I do not have to chase it
@@ -222,4 +237,4 @@ Why decide what is out of scope?
 --- scenario
 A manager asks for "an app for everything the team does" within a month, available to members of the public as well. Explain how you would respond.
 >>>
-I would agree the goal and then narrow it. I would pick one process that changes often, causes real pain and has a named owner, write user stories for it and mark them Must, Should and Could. I would explain that public access is a different kind of work: it uses Power Pages and Dataverse, has its own licensing, and needs security, privacy and accessibility checks, so it should be a later stage. I would check which licences the team and its users actually have before choosing connectors or promising shared dashboards, use made-up data while building, and show a small working version within the month. I would also ask who will look after it afterwards.
+I would agree the goal and then narrow it. I would pick one process that changes often, causes real pain and has a named owner, write user stories for it and mark them Must, Should and Could. I would explain that public access is a different kind of work: it uses Power Pages and Dataverse, has its own licensing, and needs security, privacy and accessibility checks, so it should be a later stage. I would check which licences the team and its users actually have before choosing connectors or promising a public website, use made-up data while building, and show a small working version within the month. I would also ask who will look after it afterwards.

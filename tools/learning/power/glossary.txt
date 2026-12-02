@@ -16,7 +16,6 @@ lookup column|A list column that points to an item in another list instead of co
 trigger|The event that starts a flow.
 cloud flow|An automation in Power Automate that runs in Microsoft's cloud.
 dynamic content|Values from earlier steps of a flow that you can insert into later ones.
-DAX|The formula language used for calculations in Power BI.
 web role|In Power Pages, a group of visitors that is given particular permissions.
 table permissions|In Power Pages, rules saying what a web role may do with records and which records.
 environment variable|A setting stored separately from an app or flow so that it can differ between test and live.

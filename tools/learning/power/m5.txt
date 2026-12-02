@@ -1,168 +1,201 @@
-# Power BI: Seeing What Is Going On
-> Turn the Hub's data into a few trustworthy charts, and share them without leaking anything.
-=== Questions first, charts second
-summary: A dashboard exists to help someone decide something. Start there.
+# Seeing What Is Going On, Without Power BI
+> Counts and bars inside our app, a weekly summary by message, and Excel when we want a chart. Honest numbers using the tools we have.
+=== Questions first, then numbers
+summary: Decide what we need to know, and start recording the facts that will answer it.
+## Where we are
+
+Requests are flowing. A manager will soon ask "how are we doing?". As far as I know we don't have Power BI, and we don't need it to answer well.
+
 ## Start with the decision
 
-Before any chart, write: **who** is looking, **what** they need to decide and **how often**.
-
-For the Team Hub:
+Write down **who** is asking, **what** they need to decide and **how often**. For our Hub:
 
 - How many requests are open, and how many are High?
-- Is the backlog growing or shrinking?
+- Which categories are busiest?
 - How long does a request take from raised to done?
-- Which categories take up most time?
+- What has been waiting longest?
 
-## Choosing a visual
+## Record what we want to measure
 
-- **One important number:** a card.
-- **Comparing categories:** a bar chart.
-- **Change over time:** a line chart.
-- **Detail to act on:** a table.
+We can't report time taken unless we record it. Add a **CompletedOn** date column to Requests (rename it "Completed on"). Then change your "Mark done" button:
 
-Avoid crowded pie charts, 3D effects and a dozen colours. Five clear visuals beat twenty.
+```
+Patch(Requests, galRequests.Selected, {Status: {Value: "Done"}, 'Completed on': Today()})
+```
 
-## Be honest with numbers
+Don't rely on "Modified", which changes with any edit.
 
-"Average days to close" counts only closed requests, so a pile of old unfinished ones makes things look better than they are. Show **age of open requests** alongside it.
+## Be honest
 
-To measure time you must **record** it. Add a **Completed on** date column to Requests and have your app or flow fill it in when the status becomes Done. Do not rely on "Modified", which changes with any edit.
+"Average days to close" counts only closed requests, so a pile of old unfinished ones makes us look better than we are. Always show the **age of the oldest open requests** beside it.
 
 ::: try
-Add Completed on to the list and set it from your "Mark done" button. Add it to some made-up records. Then write your four questions and sketch the dashboard on paper, naming the visual for each.
+Add the column, update the button and complete a few test requests. Then sketch your overview on paper: the numbers at the top, and a list of the oldest open items underneath.
 :::
 
 ::: repairs
-"We close repairs in 6 days on average." Name two ways this could be true and still mislead.
+"We close repairs in 6 days on average." Name two ways that could be true and still mislead.
 :::
-???
-What should you decide before choosing a chart?
-+ Who is looking and what they need to decide
+
+## Before we move on
+
+1. Completing a request records the date.
+??? 
+What should we decide before building a summary?
++ Who is asking and what they need to decide
 - Which colours look newest
-- How many pages you can fill
-- Which chart is hardest to make
-= Purpose determines which data and visuals are useful.
-! Style and quantity do not make a dashboard helpful.
+- How many charts will fit
+- Which formula is hardest
+= Purpose determines which numbers are useful.
+! Style and quantity do not make a summary helpful.
 ???
-Which visual best shows change over time?
-+ A line chart
-- A single card
-- A photograph
-- A text box
-= Lines show trends clearly.
-! A single number or image cannot show a trend.
-=== Building the report from your list
-summary: Connect, shape, relate and visualise, using the browser.
-## The journey of data
+Why record a Completed on date?
++ Without it we cannot measure how long requests take
+- It makes the app open faster
+- It stops people editing
+- Lists will not save without it
+= We can only report what we capture.
+! Modified changes with any edit, so it cannot stand in for completion.
+=== An overview screen in our own app
+summary: Add a screen with live counts, simple bars and the oldest open items.
+## Where we are
 
-![Data moves from the list through a model to visuals and refreshes so that viewers see current figures](local:pp-report.svg)
+We're recording what we need. Let's show it, in the app people already use.
 
-## Build it in the browser
+![Rows in the list are counted by status and category, and drawn as numbers and bars on an overview screen](local:pp-dashboard.svg)
 
-From your Requests list choose **Export** or **Integrate**, then **Power BI**, and **Visualize the list**. Power BI creates a starting report that you can edit. There is also **Power BI Desktop**, a Windows application with more modelling power, if you already have it. You do not need it for this course.
+## Build the screen
 
-## Shape the data
-
-Check each column:
-
-- Are dates treated as dates and money as numbers?
-- Are choice and person columns showing readable values?
-- Are empty values meaningful ("not yet completed") or mistakes?
-
-## Measures
-
-A **measure** is a calculation worked out for whatever is currently on screen. The language is **DAX**. Where your setup lets you add measures, two useful ones are:
+Add a screen called `scrOverview` and a button on the main screen to reach it. Add a label for open requests:
 
 ```
-Open requests = CALCULATE(COUNTROWS(Requests), Requests[Status] <> "Done")
+CountRows(Filter(Requests, Status.Value <> "Done"))
 ```
 
+and another for open High priority:
+
 ```
-Total estimated cost = SUM(Requests[Estimated cost])
+CountRows(Filter(Requests, Status.Value <> "Done", Priority.Value = "High"))
 ```
 
-Your table and column names must match exactly. Filter the report to High priority and the same measure recalculates.
+## A bar without a chart tool
 
-## Refresh
+Add a blank gallery with Items set to `Categories`. In each row put a label with `ThisItem.Title` and a rectangle whose **Width** is:
 
-A report shows data as of its last **refresh**, which may not be this instant. Put "data as at" on the page and know how the refresh is scheduled and who is told if it fails.
+```
+20 * CountRows(Filter(Requests, Category.Value = ThisItem.Title, Status.Value <> "Done"))
+```
+
+Put the number beside the bar too, so nobody has to judge by length alone.
+
+## Oldest first
+
+Add a gallery with:
+
+```
+SortByColumns(Filter(Requests, Status.Value <> "Done"), "Created", SortOrder.Ascending)
+```
+
+## The honest limit
+
+You'll see warnings. **Counting against SharePoint isn't fully delegated**, and "not equal" isn't delegable either, so these numbers are only right while the list is within the app's row limit (500, or up to 2,000). For our learning build that's fine. Before using it for real, put a note on the screen, and plan to archive finished requests or move to something stronger.
 
 ::: try
-Create the report. Build a card for open requests, a bar chart by category, a line of requests raised by week and a table of the oldest open ones. Add a slicer (a filter people can click) for Category. Check every number by counting in the list.
+Build the screen. Check every number by counting in the list. Then set the data row limit to 1 and watch the counts become wrong, so you've seen it with your own eyes. Put the limit back.
 :::
 
 ::: remember
-**Check the totals against the source** before anyone else sees them.
+**Check totals against the source** before anyone else sees them.
 :::
 
 ::: repairs
-Which figure on a repairs dashboard would cause the most harm if it were quietly a day out of date?
+Which number on a repairs overview would do most harm if it were quietly wrong?
 :::
+
+## Before we move on
+
+1. An overview screen whose totals match the list.
 ???
-What is a measure?
-+ A calculation that recalculates for whatever is being viewed
-- The width of a chart
-- A type of list column
-- A saved screenshot
-= Measures respond to filters and selections.
-! A measure is a calculation in the report's model.
+Why might a count in our app be wrong on a large list?
++ Counting is not fully delegated, so only a limited number of rows are counted
+- Large lists delete rows
+- Power Apps rounds to the nearest hundred
+- Counts only work on Mondays
+= Non-delegated work happens on the rows fetched to the app.
+! The data is intact. The app simply has not looked at all of it.
 ???
-Why show "data as at" on a dashboard?
-+ So viewers know how current the figures are
-- To make the page longer
-- Because charts cannot be saved otherwise
-- To hide errors
-= People decide differently if data is old.
-! It is about trust and honest interpretation.
-=== Sharing, permissions and publishing safely
-summary: Get the report to the right people, and understand the one button that makes data public.
-## Sharing
+Why show a number beside each bar?
++ So the value is clear without judging length or colour
+- Bars cannot be drawn without it
+- It speeds up the app
+- It changes the list
+= It helps accessibility and accuracy.
+! The number is for the reader.
+=== A weekly summary and charts in Excel
+summary: Send the numbers to people who will not open the app, and chart them when we need to.
+## Where we are
 
-Reports live in **workspaces**. You can give people access to a workspace, share a report, publish an **app** (a packaged set of reports) or embed a report in a SharePoint page or Teams tab. Viewers normally need a suitable **licence**, as covered earlier.
+The overview helps people who open the app. A busy manager may not. Let's take the numbers to them.
 
-## A report is a copy
+## The Monday summary
 
-Power BI usually holds its own copy of the data. People who can view the report can see that data **even if they have no access to the original list**. Check who can view as carefully as you check list permissions.
+1. Create a scheduled flow, `TeamHub - Weekly summary`.
+2. Add **Get items** on Requests with this filter query:
 
-**Row-level security** can limit which rows each viewer sees. It needs setting up and testing, and does not restrict people with edit rights in the workspace.
+```
+Status ne 'Done'
+```
 
-## Publish to web
+3. In the action's settings, turn on **pagination** or raise **Top Count**, so it doesn't stop at 100.
+4. Compose a message using this expression for the number returned (match the name of your Get items step):
 
-**Publish to web** creates a link that **anyone on the internet** can open without signing in. It is only for information that is genuinely public. Many organisations disable it. Never use it for internal or personal data, however obscure the link seems.
+```
+length(body('Get_items')?['value'])
+```
 
-## Small numbers identify people
+5. Send it with a link to the app and a line saying **as at** when.
 
-"1 request from this street about mobility equipment" can identify someone even without a name. Aggregate and suppress small counts when sharing widely.
+## Charts when we need them
 
-## Accessibility
+From the list, **Export** to Excel, then insert a chart or pivot table. Remember the file is a **copy**: label it with the date, and think about who it gets forwarded to.
 
-Add titles and **alternative text** to visuals, check contrast, do not rely on colour, set a sensible tab order and offer the figures as a table.
+## Small numbers can identify people
+
+"One request from this street for mobility equipment" can point to a person without naming them. Group figures up before sharing widely.
+
+## If we get Power BI later
+
+Our work carries over. Good questions, recorded dates and consistent choices are exactly what it needs.
 
 ::: try
-Add alt text to every visual and check the report using only the keyboard. List who should view it. Write one sentence on what in it would be harmful if forwarded outside that list.
+Build the summary and test it. Compare its number with your overview screen and the list. All three should agree. Then make one Excel chart by category.
 :::
 
 ::: repairs
-A map of damp reports by address is requested for a public page. What would you offer instead?
+Someone asks for a map of damp reports by address. What would you offer instead?
 :::
+
+## Before we move on
+
+1. A summary that arrives without anyone opening anything, and matches the list.
 ???
-What does Publish to web do?
-+ Makes the report viewable by anyone on the internet without signing in
-- Shares it only with your team
-- Saves a private backup
-- Sends it to the printer
-= It is fully public.
-! It offers no access control, so it must only be used for public information.
+Why add "as at" to a summary?
++ So readers know how current the figures are
+- To make the message longer
+- Because flows require it
+- To hide mistakes
+= People decide differently if figures are old.
+! It is about honest interpretation.
 ???
-A person cannot open the list but can view a report built from it. Can they see the data in the report?
-+ Yes, unless the report's own security restricts it
-- No, list permissions always apply
-- Only on mobile
-- Only the column names
-= The report usually holds its own copy, with its own access rules.
-! Report access must be managed in its own right.
+What is the main caution with an Excel export?
++ It is a copy that goes out of date and can be forwarded to others
+- It deletes the list
+- It cannot hold numbers
+- It changes the app's formulas
+= Exported data leaves the permissions of the list behind.
+! The export leaves the list untouched but creates a separate copy.
 
 --- scenario
-A dashboard shows average closing time falling every month, and the manager wants it on the public website. What do you check?
+Our manager says the weekly summary shows 100 open requests every single week and the average closing time is falling. What do you check?
 >>>
-First I would check the measure: if it only counts closed requests, old unresolved ones are excluded, so I would add the number and age of open requests. I would confirm Completed on is recorded reliably, that figures match the source and that the refresh date is shown. For the public site I would not use Publish to web without confirming the data is genuinely public: I would check for personal or identifying detail, aggregate and suppress small numbers, follow data protection and approval processes, make it accessible with a table alternative, and agree who is responsible for keeping it correct.
+Exactly 100 suggests Get items is stopping at its default limit, so I would turn on pagination or raise Top Count and compare with the list. For closing time I would check that Completed on is always recorded, and remember that an average of closed requests ignores old unresolved ones, so I would report the number and age of open requests beside it. I would also check the app's counts against delegation limits, state the date the figures are as at, and only share them once the three sources agree.

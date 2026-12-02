@@ -1,44 +1,48 @@
-# Going Web Facing
-> Letting people outside the organisation in, safely: Power Pages, Dataverse, web roles and the simpler alternatives.
+# Opening It Up With Power Pages
+> Choose the right route for outside people, then build a private Power Pages site step by step, and secure it before anyone sees it.
 === Who is outside? Choosing how to reach people
 summary: Canvas apps are not public websites. Pick the right route for external visitors.
-## Inside and outside are different worlds
+## Where we are
 
-Your canvas app is for people in your organisation (and, with more setup, invited guests). It cannot simply be opened by an anonymous member of the public.
+Our Hub works well for **us**. Our canvas app can't simply be opened by a member of the public (invited guests are possible, with more setup). So who else needs in?
 
 ## Options, simplest first
 
-- **A page on the organisation's existing website.** Right for information that everyone may read. Talk to whoever runs it.
-- **A form.** Microsoft Forms can collect anonymous responses if your organisation allows it, and a flow can put them into a list. Good for simple one-way submissions. It offers no way for people to come back and see progress.
-- **Power Pages.** A real website with sign-in, forms and lists of records, backed by Dataverse. Right when external people need to **see or manage their own items**.
-- **A bought or custom system.** Right when needs are large or specialised.
+- **A page on our existing website.** Right for information anyone may read.
+- **A Microsoft Form.** Collects simple one-way submissions, if anonymous forms are allowed, and a flow can put them in a list. People can't come back to see progress.
+- **Power Pages.** A real website with sign-in, forms and lists of records, backed by **Dataverse**. Right when people need to **see or manage their own items**.
+- **A bought or custom system.** For large or specialised needs.
 
 ## Questions to answer first
 
-1. Must people **sign in**? How will they prove who they are?
+1. Must people **sign in**, and how do they prove who they are?
 2. What may a **stranger** see?
-3. What may a signed-in person see: **only their own** records?
-4. What **personal data** is collected, why, and for how long?
-5. Who **answers** submissions, and how fast?
-6. What do people do if they **cannot use** the website?
+3. May a signed-in person see **only their own** records?
+4. What **personal data** do we collect, why, and for how long?
+5. Who **answers**, and how quickly?
+6. What can someone do if they **can't use** the website?
 
 ::: try
-Answer the six questions for an external version of your Hub, for instance partners requesting a resource. Choose a route and write one paragraph saying why a simpler one would not do. If a simpler one would do, choose it.
+Answer the six questions for an external version of our Hub, say partner organisations requesting a resource. If a simpler option would do, choose it and write why.
 :::
 
 ::: tip
-A good digital service always keeps another way in, such as a phone number.
+A good service always keeps another way in, such as a phone number.
 :::
 
 ::: repairs
-Tenants want to see the progress of a repair. Which option fits, and what must be true about identity before they see anything?
+Tenants want to follow the progress of a repair. What must be true about identity before we show them anything?
 :::
+
+## Before we move on
+
+1. A one paragraph decision, and your six answers.
 ???
 Which route suits external users who need to sign in and see the status of their own submissions?
 + Power Pages
 - A static PDF
 - A private chat
-- Publish to web in Power BI
+- A page with no sign in
 = It provides sign-in and controlled access to records.
 ! The others offer no per-person secure access to records.
 ???
@@ -49,84 +53,153 @@ What is a limitation of a simple anonymous form?
 - It requires everyone to have your password
 = Forms are mainly one-way submissions.
 ! A form collects information but does not give a secure ongoing view.
-=== Power Pages and Dataverse
-summary: Tables, pages, forms and lists: how a Power Pages site is put together.
-## The parts
+=== Build the site and its table
+summary: Create a private Power Pages site and the Dataverse table that will hold outside requests.
+## Where we are
 
-- **Dataverse tables** hold the data. Power Pages is built on Dataverse.
-- **Pages** hold content and layout, built in the design studio.
-- **Forms** let visitors add or edit a record.
-- **Lists** show sets of records.
-- A **site visibility** setting keeps the site private to your chosen people until you deliberately make it public.
+You've decided what outside people need. Now we build a **private** practice site with made-up data.
 
-SharePoint list data can be surfaced through **virtual tables**, which represent outside data inside Dataverse without copying it. They need Dataverse licensing and have limitations, so read the current documentation before depending on them.
+![A visitor fills in a form on the website, a row is added to a Dataverse table, and the team deals with it](local:pp-pages-build.svg)
 
-## Dataverse tables in brief
+## Check first
 
-A table has **columns** with types, **relationships** to other tables, and a **primary name**. Unlike a list, security is defined by **roles** that say who can create, read, change and delete, and which records.
+I believe we have Power Pages, but check you can open **make.powerpages.microsoft.com** and create a site in an environment you're allowed to use. If you can't, read these lessons and sketch the pages instead.
 
-## Licences and trying it
+## An important difference
 
-Power Pages has been offered with a time-limited **trial**, which suits learning. A live site needs capacity based on monthly visitors, as described in module 1. Do not build something people depend on in a trial.
+A Power Pages site keeps its data in **Dataverse tables**, **not** in our SharePoint Requests list. So we'll make a matching table.
 
-## Design for strangers
+## Steps
 
-Visitors have not had your training. Use plain English, ask only what you need, one topic per page, clear error messages, and show what happens next. Test on a phone. Check accessibility: public sector sites must meet accessibility regulations and publish a statement.
+1. Create a site from a simple template. Give it a name that says it's a test.
+2. Check **site visibility** is **private**.
+3. Open the **Data** workspace and create a table called **External Request**.
+4. Add columns: **Summary** (the main name column), **Details** (multiple lines of text) and **Status** (choice: Received, In progress, Done; default Received).
+5. Add a column that is a **lookup to Contact**, called **Requester**. Signed-in visitors are stored as Contacts, and this link is how we'll show people only their own rows.
+
+Menus change between releases, so follow the words.
 
 ::: try
-If a trial is available to you, create a site from a template with made-up data, add a table for requests, a form to create one and a page listing resources. Keep the site **private**. If no trial is available, sketch the three pages and write the text of each, including error and confirmation messages.
+Build the site and table. Add three made-up rows. Browse the template's pages and delete or rename anything that isn't needed.
+:::
+
+::: tip
+SharePoint data can be shown through **virtual tables**, but they have licensing needs and limitations. We keep to a Dataverse table while learning.
 :::
 
 ::: repairs
-Write the confirmation page a tenant would see after reporting a non-urgent repair, including what happens next and what to do if it becomes urgent.
+Which of our usual repair fields would a member of the public never need to see?
 :::
+
+## Before we move on
+
+1. A private site and an External Request table with test rows.
 ???
 Where does a Power Pages site keep its data?
-+ In Dataverse
++ In Dataverse tables
 - In the visitor's browser only
+- Automatically in our Requests list
 - In a PowerPoint file
-- In the site's colour theme
-= Power Pages is built on Dataverse tables.
-! Business data is stored in Dataverse, not on the visitor's device.
+= Power Pages is built on Dataverse.
+! It does not use our SharePoint list unless we deliberately connect it.
 ???
 Why keep a new site private while building?
 + So unfinished pages and data are not exposed to the public
-- Because private sites are free for ever
+- Private sites are free for ever
 - It makes pages load without data
 - It removes the need for accessibility
 = Visibility should change only after testing and approval.
-! Privacy during building protects against accidental exposure.
-=== Securing the site: web roles and table permissions
-summary: The layers that decide what each visitor can see, and why testing as a stranger matters.
-## Layers of control
+! Privacy while building protects against accidental exposure.
+=== Add a form and a list to your pages
+summary: Let visitors send a request and see their requests, then check what they experience.
+## Where we are
+
+We have a site and an empty-handed visitor: there's nothing for them to do yet.
+
+## A page for sending a request
+
+1. Add a page called **New request**.
+2. Add a **form** component and choose the External Request table.
+3. Show only **Summary** and **Details**. We set Status and Requester, not the visitor.
+4. Write a clear success message: what happens next, how long it takes and what to do if it's urgent.
+
+## A page for following progress
+
+1. Add a page called **My requests**.
+2. Add a **list** component for External Request showing Summary, Status and date.
+
+At this point the list will probably say there's **no permission**. Good. Nothing is shared until we say so, which is the next lesson.
+
+## Linking a request to its sender
+
+For "my requests" to work, a new row must be saved with the signed-in person as **Requester**. The form has a setting to associate the signed-in user with the record; depending on your version it is in the form's settings or the Portal Management app. Search Microsoft Learn for "associate current user basic form" and check it works with a test account.
+
+## Write for people who haven't had our training
+
+Plain English, only the questions we need, helpful error messages, and a check on a phone.
+
+::: try
+Build both pages and use **Preview**. Read your success and error messages aloud. Would someone who has never heard of our team understand them?
+:::
+
+::: repairs
+Write the confirmation a tenant would see after reporting a non-urgent repair.
+:::
+
+## Before we move on
+
+1. Two pages exist, and the list correctly shows nothing yet.
+???
+Which fields should an outside visitor normally not fill in?
++ Ones we control, such as Status and who the requester is
+- A summary of what they need
+- Details of the request
+- Anything with text
+= Letting visitors set internal values invites mistakes and abuse.
+! Summary and details are exactly what we need from them.
+???
+What should a success message tell the visitor?
++ What happens next, roughly when, and what to do if it is urgent
+- Only the word Done
+- The database table name
+- Nothing at all
+= People need to know their request arrived and what to expect.
+! A bare or technical message leaves them unsure.
+=== Secure it with web roles and table permissions
+summary: Give each visitor exactly what they need, and prove it by testing as a stranger.
+## Where we are
+
+Our pages exist but share nothing. Now we open only what's needed.
 
 ![An anonymous visitor sees public pages only; a signed-in person sees only their own records through a web role and table permission](local:pp-pages-security.svg)
 
 - **Authentication:** proving who someone is, by signing in.
-- **Web roles:** groups of visitors, such as Anonymous, Authenticated, Partner.
-- **Table permissions:** what a web role may do with a table (read, create, write, delete) and **which rows**: all, or only those linked to the person or their organisation.
-- **Page permissions:** which pages a role can open.
+- **Web roles:** groups of visitors, such as Anonymous Users and Authenticated Users.
+- **Table permissions:** what a role may do with a table, and **which rows**.
+- **Page permissions:** which pages a role may open.
 
-Authentication says **who you are**. Permissions say **what you may do**. You need both.
+## Set it up
 
-## The dangerous settings
+1. Open the **Security** area and create a **table permission** for External Request.
+2. Access type **Contact**, through the Requester relationship, so people reach only their own rows.
+3. Grant **Read** and **Create**. No delete. Add write only if there's a real reason.
+4. Attach the **Authenticated Users** role.
+5. Restrict the two request pages to signed-in users.
 
-Giving the **Anonymous** role read access with **global** scope to a table publishes every row to the internet. Misconfigured table permissions on public portals have exposed large amounts of personal data in the past. Hiding a column or page link is not protection: data may still be reachable by other routes such as the site's web API if enabled.
+## The dangerous setting
+
+Giving **Anonymous Users** read access with **Global** access type publishes **every row** to the internet. Misconfigured permissions on public portals have exposed large amounts of personal data. Hiding a column or a link is not protection.
 
 ## Test like a stranger
 
-1. Open the site in a private browser window, signed out. What can you see?
-2. Sign in as test user A. Can you see test user B's records?
-3. Change an identifier in the address. Does it show someone else's item?
+1. Signed out, in a private window: what can you see?
+2. Signed in as test person A: can you see B's requests?
+3. Change an identifier in the address: do you get someone else's item?
 
-Use only made-up data, and only test sites you are responsible for.
-
-## Before going live
-
-Data protection impact assessment, security review, accessibility testing, a privacy notice, an owner, monitoring and an agreed way to take the site down quickly.
+Use made-up data, and only test sites you're responsible for.
 
 ::: try
-Design a permission table: roles down the side, tables across the top, and in each cell the rights and scope. Every "global" for Anonymous needs a written reason. Then write your three stranger tests with expected results.
+Apply the permissions and run all three tests with two test accounts. Write down what you expected and what happened.
 :::
 
 ::: remember
@@ -134,8 +207,12 @@ Start with **no access** and add only what each role needs.
 :::
 
 ::: repairs
-Which single misconfiguration on a tenant portal would be most serious, and what test would catch it?
+Which single mistake on a tenant site would be the most serious, and which test would catch it?
 :::
+
+## Before we move on
+
+1. All three stranger tests pass.
 ???
 What do table permissions control?
 + What a web role can do with records, and which records
@@ -145,15 +222,67 @@ What do table permissions control?
 = They define rights and scope for data access.
 ! Permissions are about data access.
 ???
-Which is the safest starting point for the Anonymous role?
-+ No access to data unless there is a specific reason
-- Read access to everything
-- Delete rights for convenience
-- The same rights as administrators
-= Least privilege limits exposure.
-! Anonymous means anyone on the internet.
+Which access type limits people to records linked to themselves?
++ Contact
+- Global
+- Anonymous
+- Public
+= Contact access works through a relationship to the signed-in person.
+! Global gives the role every row.
+=== Joining it to the team, and deciding whether to go live
+summary: How website requests reach us, what that may cost, and the checks before anything is public.
+## Where we are
+
+A visitor can send a request and follow it. But it lands in Dataverse, and our team works from a SharePoint list.
+
+## Getting requests to the team
+
+- **A flow** can react when a Dataverse row is added and tell us, or copy it into our Requests list. The **Dataverse connector is premium**, so check licensing before relying on this.
+- **Working from Dataverse** instead: move the team's app to that table. That also affects licensing.
+- Whichever we choose, **one place is the master**. Copies that both get edited will disagree.
+
+If we copy, copy only what the team needs, and decide how a status change gets back to the visitor.
+
+## Before anything goes public
+
+- Confirm the **Power Pages capacity** we need for signed-in and anonymous visitors.
+- Data protection impact assessment and privacy notice.
+- Security review and the stranger tests again.
+- Accessibility testing and an accessibility statement.
+- A named owner, someone watching, and a way to take the site down quickly.
+- Approval from whoever is responsible for our public web presence.
+
+A trial is for learning. Please don't let anyone come to depend on a trial site.
+
+::: try
+Write a one page "go or no go" note: what's built, what it needs in licences, which checks are outstanding and who decides. That note is the deliverable, even if the answer is "not yet".
+:::
+
+::: repairs
+If a website request were copied to the team list and the flow failed, how would we know a tenant was still waiting?
+:::
+
+## Before we move on
+
+1. Your go or no go note. The site stays private until someone with authority says otherwise.
+???
+Why check licensing before connecting the website to a flow?
++ The Dataverse connector is premium
+- Flows cannot run on websites
+- SharePoint lists cannot hold text
+- It makes the site public
+= Premium connectors need paid licences.
+! The issue is licensing of the connector.
+???
+Why have one master copy of a request?
++ Two editable copies drift apart and nobody knows which is right
+- Lists can only hold one row
+- Websites require it by law
+- It makes pages colourful
+= A single source of truth is the rule we have followed throughout.
+! The reason is consistency of data.
 
 --- scenario
-A partner portal is ready to launch. A tester finds that by changing a number in the address they can view another organisation's request. What do you do?
+Our partner portal is nearly ready. A tester finds that changing a number in the address shows another organisation's request. What do you do?
 >>>
-Stop the launch, or take the site private if already live, because this is a data exposure. Check the table permissions: the scope is probably global instead of limited to the person's contact or organisation, and every route to the data (pages, forms, lists and any web API) must enforce it. Fix the permissions, then retest signed out, as two different organisations and by altering identifiers. If real data was exposed, follow the organisation's data breach process promptly, including its data protection officer. Add these tests to the release checklist so they are repeated after every change.
+I would stop the launch, or take the site private if it is already live, because this is a data exposure. I would check the table permissions, since the access type is probably Global rather than limited to the person or their organisation, and make sure every route to the data enforces it: pages, forms, lists and any web API. After fixing it I would retest signed out, as two different organisations and by altering identifiers. If real data was exposed I would follow our data breach process promptly, including telling our data protection officer, and add these tests to the checklist for every future change.

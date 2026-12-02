@@ -2,31 +2,39 @@
 > Environments and solutions, governance, documentation, launch and what to learn next.
 === Environments and solutions: from sandpit to live
 summary: Why you should not build in the thing people are using, and how Power Platform separates the two.
+## Where we are
+
+You've built lists, an app, automations, an overview and a private web front. Now we make sure we can change them without breaking what people use.
+
 ## Environments
 
-An **environment** is a separate space that holds apps, flows and data. Every organisation has a **default** environment that many people can build in. It is convenient, and easily becomes crowded with experiments. Organisations often provide separate environments for development, test and live; which you can use is decided by your organisation's administrators.
+An **environment** is a separate space holding apps, flows and data. There's a **default** one that many people build in, which soon gets crowded. Our administrators decide which others we can use.
 
 ![An app is built in development, packaged as a solution, checked in test and then moved to live](local:pp-environments.svg)
 
 ## Solutions
 
-A **solution** is a package of related components (apps, flows, tables, settings) that can be moved between environments together. Solutions need Dataverse in the environment.
+A **solution** packages related apps, flows and tables so they can move together. It needs Dataverse in the environment.
 
-- **Environment variables** hold values that differ between places, such as a site address or approver, so you do not edit the app when it moves.
+- **Environment variables** hold values that differ between places, such as an approver's address.
 - **Connection references** let flows use different connections in each place.
-- A **managed** solution is the locked version you install in test or live.
+- A **managed** solution is the locked version installed in test or live.
 
-## If you only have one environment
+## If we only have one environment
 
-Many teams starting out do. Be disciplined: build a **copy** of the lists and app for testing, name them clearly, never test with real notifications to real people, and publish changes at quiet times. Power Apps keeps **version history**, so you can restore an earlier version.
+We stay disciplined: a **copy** of the lists and app for testing, clearly named, no real notifications, and publishing at quiet times. Power Apps keeps **version history** so we can go back.
 
 ::: try
-Find the environment picker at the top of the maker portal and note which environment you are in. Find your app's version history. If you can create a solution, add your app and flows to it. If not, make a test copy of your list and describe how you would promote a change.
+Find the environment picker at the top of the maker portal and note where you are. Find your app's version history. If you can create a solution, add your app and flows; if not, make a test copy of the Requests list.
 :::
 
 ::: repairs
-Why would testing a repairs flow with real contractor addresses be a mistake?
+Why would testing a flow with real contractor addresses be a mistake?
 :::
+
+## Before we move on
+
+1. You know where you're building and how to undo a bad change.
 ???
 What is a solution?
 + A package of related apps, flows and other parts that can be moved together
@@ -45,36 +53,34 @@ What are environment variables for?
 ! Configuration belongs outside the app, and secrets never belong in labels.
 === Governance: rules that help
 summary: Data loss prevention, naming, inventory and ownership, so the platform does not turn into a new sprawl.
-## The risk of success
+## Where we are
 
-The tools make it easy to build, so organisations can end up with hundreds of apps and flows that nobody understands: the same sprawl as the static sites, with moving parts.
+Your Hub works. If everyone in the organisation builds like this, we need to stop it becoming the same sprawl as our static sites, only with moving parts.
 
 ## What administrators control
 
-**Data loss prevention (DLP) policies** group connectors so that business data cannot be passed to ones considered unsafe, or block some entirely. If a connector is blocked or your flow will not save, a policy is a likely reason. It is there for a purpose; raise the need rather than working round it.
+**Data loss prevention (DLP) policies** limit which connectors can be used together. If a connector is blocked or a flow won't save, a policy may be why. Raise the need rather than working round it.
 
-## What your team controls
+## What we control
 
-- **Naming:** for example `TeamHub - Approve requests`.
-- **An inventory:** one list recording each app and flow, its purpose, owner, second owner, data used, personal data (yes or no) and review date. (You know how to automate that review reminder.)
-- **Retirement:** switch off and remove what is no longer used.
-- **A short checklist** before sharing widely: owner, permissions, accessibility, data protection, testing, support.
+- **Names** such as `TeamHub - Approve requests`.
+- **An inventory:** one list of every app, flow and site with purpose, owner, second owner, data used, whether it holds personal data and a review date.
+- **Retiring** what nobody uses.
+- **A checklist** before sharing widely: owner, permissions, accessibility, data protection, testing, support.
 
-## Records and personal data
-
-Information created in your app may be a record that must be kept, found for an information request, or deleted on schedule. Decide this with your records and data protection colleagues.
+What people enter may be a record we must keep, find for an information request or delete on schedule. We agree that with records and data protection colleagues.
 
 ::: try
-Create the inventory list and add your Team Hub components. Set review dates and point your weekly reminder flow at it.
-:::
-
-::: tip
-Your inventory is itself a Team Hub: a list, a screen and a reminder.
+Create the inventory list and add everything you've built. Point your weekly review flow at its review dates too. You've just reused your own work.
 :::
 
 ::: repairs
-Which questions would an information request about repairs ask of your app's data, and could you answer them?
+If an information request asked about repairs data in our app, could we answer it?
 :::
+
+## Before we move on
+
+1. Everything you built is in the inventory with two named owners.
 ???
 What do DLP policies do?
 + Control which connectors can be used together, to stop data flowing to unsafe places
@@ -93,14 +99,18 @@ Why keep an inventory of apps and flows?
 ! The inventory supports management, not execution.
 === Testing, launch and helping people use it
 summary: Take your Hub from "works for me" to something colleagues adopt.
+## Where we are
+
+It works and it's recorded. Now find out whether other people can use it.
+
 ## Test with real people
 
-Ask three people who did not build it to complete tasks **without help**. Watch. Where they hesitate, change the design, not the person.
+Ask three colleagues who didn't build it to do tasks **without help**. Watch quietly. Where they hesitate, we change the design, not the person.
 
-## A launch checklist
+## Our launch checklist
 
-- Every user story marked Must is met.
-- Permissions checked with a non-owner account.
+- Every **Must** story from module 1 is met.
+- Permissions checked using someone else's account.
 - Delegation warnings understood.
 - Failure notifications tested.
 - Accessibility checked.
@@ -108,25 +118,23 @@ Ask three people who did not build it to complete tasks **without help**. Watch.
 - Owner and second owner named.
 - A one page "how to" and a way to report problems.
 
-## Replace, do not add
+## Replace, don't add
 
-If the old page and spreadsheet remain, people will use all three and the data splits again. Agree a date, move what is needed, and replace the old page with a link to the Hub.
+If the old page and spreadsheet stay, people will use all three and the data splits again. We agree a date, move what's needed and replace the old page with a link.
 
-## Measure
-
-Return to your questions: are requests quicker? Is chasing reduced? Ask users after two weeks and again after three months.
-
-## Your finished project
-
-You should now have: lists with relationships and permissions, an app with search, forms and messages, flows for notification, approval and reminders with failure handling, a dashboard, a decision about external access, and an inventory entry. That is a working data driven service.
+Then we ask: are requests quicker, and are we chasing less? Check after two weeks and again after three months.
 
 ::: try
-Run a 30 minute test with two colleagues. Record every hesitation. Fix the three most serious and write your one page guide.
+Run a 30 minute test with two colleagues, record each hesitation, fix the three worst and write your one page guide.
 :::
 
 ::: repairs
-What would convince a busy planner to stop using the old spreadsheet?
+What would persuade a busy planner to give up the old spreadsheet?
 :::
+
+## Before we move on
+
+1. Your Must stories pass with real people.
 ???
 What is the best way to find usability problems?
 + Watch people who did not build it try real tasks without help
@@ -145,36 +153,37 @@ Why retire the old page and spreadsheet?
 ! The reason is consistency of data and habits.
 === What next: Copilot Studio, AI and going further
 summary: Where the platform goes from here, and how to keep learning as it changes.
+## You've built a data driven service
+
+Look at what you have: linked lists with sensible permissions, an app with search and forms, flows that notify, approve and remind, an overview, and a decision about the web. Now try it on your "real world twin" from module 1.
+
 ## Copilot Studio
 
-**Copilot Studio** builds assistants (agents) that answer questions using sources you give them, and can carry out actions. For the Hub, an agent could answer "which template do I use?" from the Resources list.
-
-Before trying it, check licensing, what it can read (an agent can reveal anything it is allowed to use), whether answers are correct, and how people reach a human.
+**Copilot Studio** builds assistants that answer from sources we give them. One could answer "which template do I use?" from Resources. First we'd check licensing, what it can read, whether answers are right and how people reach a person.
 
 ## AI inside the tools
 
-Microsoft keeps adding, changing and **removing** AI helpers in these tools: several design assistants were withdrawn in late 2026. Learn the underlying ideas (data, formulas, triggers, permissions), which have stayed stable. Treat anything AI generates as a draft to test.
+Microsoft keeps adding, changing and **removing** AI helpers, and several design assistants were withdrawn in late 2026. The ideas you've learned (data, formulas, triggers, permissions) are what last. Treat anything AI generates as a draft to test.
 
-## When to hand over
+## When to ask for help
 
-Bring in specialist developers or a supplier when you need complex integrations, high volumes, public services handling sensitive data, or when a failure would cause real harm. Your lists, stories and prototype make an excellent brief.
+Complex integrations, high volumes, public services with sensitive data, or anything where failure causes real harm deserve specialist developers or a supplier. Your stories and prototype will make an excellent brief.
 
 ## Keeping up
 
 - **Microsoft Learn** has free guided modules for each tool.
-- Microsoft publishes **release plans** and a page of **important changes and deprecations**. A **deprecated** feature is one being phased out.
-- Revisit your solution every few months.
+- Watch Microsoft's **release plans** and **important changes** page. **Deprecated** means a feature is being phased out.
 
 ::: try
-Visit the Microsoft page "Important changes (deprecations) coming in Power Platform" and see whether anything affects what you built. Add a quarterly reminder to your inventory.
+Check that "Important changes (deprecations) coming in Power Platform" page for anything affecting what you built, and add a quarterly reminder to your inventory.
 :::
 
 ::: remember
-Tools change. **Good data, clear ownership and respect for the user** do not.
+Tools change. **Good data, clear ownership and respect for the person using it** don't.
 :::
 
 ::: repairs
-Pick one idea from this course that would remove a real weekly frustration. Write it as a user story and give it an owner.
+Pick one weekly frustration, write it as a user story and give it an owner. That's our next build.
 :::
 ???
 What is a sensible way to treat AI generated formulas or flows?
