@@ -1,0 +1,228 @@
+# Power Automate: Work That Does Itself
+> Notifications, approvals, reminders and decisions, built so that they fail loudly and survive staff changes.
+=== Triggers and actions: your first flow
+summary: Every automation starts with something happening and continues with steps.
+## The shape of every flow
+
+An automation in Power Automate is called a **flow**. It has a **trigger** (what starts it) and **actions** (what it then does).
+
+![A new request triggers a flow that checks the cost, asks for approval when needed and tells the requester](local:pp-flow.svg)
+
+Three common kinds of cloud flow:
+
+- **Automated:** starts when something happens, for example a new list item.
+- **Instant:** starts when a person presses a button, including one in your app.
+- **Scheduled:** starts at set times.
+
+There are also **desktop flows**, which mimic clicking in applications. They suit old systems with no connector, need extra licensing for many uses, and break when screens change.
+
+## Build "tell the team"
+
+1. Go to **make.powerautomate.com** and create an **automated cloud flow**.
+2. Trigger: SharePoint **When an item is created**. Choose your site and Requests list.
+3. Action: **Post message in a chat or channel** (Teams), or **Send an email**.
+4. In the message, insert **dynamic content**: values from the trigger such as Title, Priority and the link to the item.
+5. Save and test.
+
+## Connections
+
+The first time you use a connector you sign in, creating a **connection**. In an automated flow the actions usually run **as that connection's account**. So messages come from you, and the flow can only do what you can.
+
+::: try
+Build the flow, add a request in your app and watch it run. Open **run history** and click a run: every step shows its inputs and outputs. Notice how long it took to start. Use your own chat or a test channel so nobody else is spammed.
+:::
+
+::: remember
+**Trigger** starts it. **Actions** do it. **Run history** tells you what really happened.
+:::
+
+::: repairs
+Which events about a repair enquiry would you want to trigger a message, and which would just become noise?
+:::
+???
+What is a trigger?
++ The event that starts a flow
+- The last step of a flow
+- A kind of chart
+- A password rule
+= Nothing happens until the trigger fires.
+! The trigger is the beginning, not the end, of a flow.
+???
+Where do you look to see why a flow did not behave as expected?
++ Run history
+- The recycle bin
+- The app's colour settings
+- Your calendar
+= Run history shows each step with its inputs, outputs and errors.
+! Run history is the diagnostic record of a flow.
+=== Approvals, conditions and loops
+summary: Let the flow ask a person, wait for the answer and act on it.
+## Decisions
+
+A **condition** splits the flow:
+
+- **If** Estimated cost is greater than 100, ask for approval.
+- **Otherwise** move straight to In progress.
+
+## Approvals
+
+Use **Start and wait for an approval**. Choose the type (for example first to respond), give a clear title, name the approver and include the details and item link. The approver can answer in Teams, Outlook or the approvals area. The flow **pauses** until they do.
+
+After it, add a condition on the **Outcome**:
+
+- **Approve:** update the item's status to In progress and tell the requester.
+- **Reject:** update the status and send the approver's comments.
+
+## Plan for silence
+
+A flow run cannot wait for ever: runs are limited to **30 days**. Decide what happens if nobody answers: set a **timeout** on the approval step and add a path that reminds or escalates.
+
+## Loops
+
+**Apply to each** repeats steps for every item in a set, such as emailing the owner of each overdue resource. Loops over large sets are slow and use up your allowance of actions, so filter **before** the loop.
+
+## The endless loop trap
+
+A flow triggered **when an item is created or modified** that then **updates that item** triggers itself again, and again. Use "created" where you can, or add a **trigger condition** or a check so that your own update does not start another run.
+
+::: try
+Add Category, cost condition and approval to your flow, naming yourself as approver. Test approve and reject. Add a rejection path that includes comments. Write down what should happen after 7 days of silence, then implement it with the step's timeout settings and a path that runs after a timeout.
+:::
+
+::: repairs
+An approval for urgent work sits with someone on leave. Describe the escalation you would build and who should agree to it.
+:::
+???
+What happens at "Start and wait for an approval"?
++ The flow pauses until someone responds or it times out
+- The flow ends immediately
+- The request is automatically approved
+- The list is locked
+= The run waits for the decision before continuing.
+! Nothing is approved without a response, and the list stays usable.
+???
+Why can a "created or modified" trigger be risky?
++ If the flow updates the same item it can trigger itself repeatedly
+- It only works at weekends
+- It deletes items
+- It cannot read the item
+= Each update counts as a modification, which starts another run.
+! The hazard is a self-triggering loop.
+=== Scheduled reminders and keeping content fresh
+summary: Use a schedule to chase overdue requests and out of date resources automatically.
+## Solving the stale page problem
+
+Static content goes stale because nobody is prompted. Your Resources list has a **Review date**, so the system can do the prompting.
+
+## The weekly review flow
+
+1. **Recurrence** trigger: every Monday at 08:00. Set the **time zone**, or it may run on UTC time.
+2. **Get items** from Resources, using a **filter query** so SharePoint returns only those past review:
+
+```
+ReviewDate le '@{utcNow('yyyy-MM-dd')}'
+```
+
+3. For each, find the category owner and send **one** message.
+4. Better still, collect the items into one summary per person.
+
+The filter query uses the column's **internal name**, and `le` means "less than or equal to".
+
+## Filter early
+
+Asking for only what you need is faster, cheaper and avoids the default limit on how many items **Get items** returns (100 unless you change the settings).
+
+## Be kind
+
+Automated messages are easy to create and easy to ignore. Send fewer, make each one actionable, include the link, and give people a way to say "done".
+
+::: try
+Build the weekly flow, using **Test** to run it now. Check that only your two out of date resources are found. Then change it to send **one** message listing both.
+:::
+
+::: tip
+Add a sentence to every automated message: **why** the person received it and **what to do**.
+:::
+
+::: repairs
+Which repairs information has a "must be checked by" date? Who should be told, how early, and what should happen if they do nothing?
+:::
+???
+Why use a filter query on Get items?
++ To retrieve only the rows needed, which is faster and avoids limits
+- To change the list's permissions
+- To delete old rows
+- To rename columns
+= The data source does the filtering before the flow receives anything.
+! A filter query narrows what is read; it changes nothing.
+???
+What makes an automated reminder more likely to be acted on?
++ One clear message with the link and what to do
+- Ten messages a day
+- No link or context
+- Sending it to everyone in the organisation
+= Relevant, actionable and infrequent messages get attention.
+! Noise teaches people to ignore messages.
+=== Errors, testing and ownership
+summary: What separates a clever demo from an automation the organisation can depend on.
+## Things will fail
+
+A mailbox is full, a column is renamed, a password changes, a person leaves. Decide in advance how you will **know**.
+
+## Handle failure
+
+Each step has **Configure run after** settings: a step can run when the previous one **succeeded, failed, was skipped or timed out**. A common pattern:
+
+1. Put the main steps inside a **Scope** called Try.
+2. Add a second scope, set to run only if Try **failed** or **timed out**.
+3. In it, message the flow's owners with a link to the run.
+
+## Test like a pessimist
+
+- Empty optional fields.
+- An approver who rejects, and one who ignores.
+- Many items at once.
+- Special characters and very long text.
+- Running it twice: does anything get duplicated?
+
+## Ownership is the big risk
+
+A flow built by one person and running on their account stops working or becomes unmanageable when they leave or their access changes.
+
+- Add **co-owners**.
+- Where your organisation allows, use an agreed **service account** or similar for important automations, following its rules.
+- Write a short **description** of what the flow does, who owns it and what depends on it.
+- Watch for flows being switched off after repeated failures or long inactivity: read the warning emails.
+
+::: try
+Add a Try scope and a failure path to your approval flow. Force a failure (for example, send to an address that does not exist, or point an update at a missing item) and confirm you are told. Add a co-owner and a description.
+:::
+
+::: remember
+An automation nobody is watching is a process that can stop **silently**.
+:::
+
+::: repairs
+An emergency alert flow fails on a Saturday. Who finds out, how, and what is the manual fallback?
+:::
+???
+What does "Configure run after" let you do?
++ Choose what runs when an earlier step fails, times out or is skipped
+- Set the colour of the flow
+- Run the flow after you retire
+- Change the list's name
+= It is the basis of error handling in cloud flows.
+! It controls the path taken depending on earlier results.
+???
+Why add co-owners to an important flow?
++ So it can still be managed if the original maker is away or leaves
+- It makes it run twice as fast
+- It removes the need to test
+- It makes it public
+= Shared ownership protects continuity.
+! Co-owners are about management and resilience.
+
+--- scenario
+A flow sends 400 emails in an hour about the same request, then stops working a month later when its creator leaves. What happened and what would you change?
+>>>
+The flood suggests a "created or modified" trigger on a flow that updates the same item, so every update started another run. I would use a "created" trigger where possible, or a trigger condition or flag so the flow's own changes do not restart it, and test with a single item while watching run history. The later failure suggests the flow depended on the creator's connections and ownership. I would add co-owners, use an agreed account for important automations according to organisational rules, document the purpose and dependencies, add a Try scope with a failure notification to owners, and include checking flows in the leaver process.

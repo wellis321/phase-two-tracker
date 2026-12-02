@@ -1,0 +1,199 @@
+# Making It Last
+> Environments and solutions, governance, documentation, launch and what to learn next.
+=== Environments and solutions: from sandpit to live
+summary: Why you should not build in the thing people are using, and how Power Platform separates the two.
+## Environments
+
+An **environment** is a separate space that holds apps, flows and data. Every organisation has a **default** environment that many people can build in. It is convenient, and easily becomes crowded with experiments. Organisations often provide separate environments for development, test and live; which you can use is decided by your organisation's administrators.
+
+![An app is built in development, packaged as a solution, checked in test and then moved to live](local:pp-environments.svg)
+
+## Solutions
+
+A **solution** is a package of related components (apps, flows, tables, settings) that can be moved between environments together. Solutions need Dataverse in the environment.
+
+- **Environment variables** hold values that differ between places, such as a site address or approver, so you do not edit the app when it moves.
+- **Connection references** let flows use different connections in each place.
+- A **managed** solution is the locked version you install in test or live.
+
+## If you only have one environment
+
+Many teams starting out do. Be disciplined: build a **copy** of the lists and app for testing, name them clearly, never test with real notifications to real people, and publish changes at quiet times. Power Apps keeps **version history**, so you can restore an earlier version.
+
+::: try
+Find the environment picker at the top of the maker portal and note which environment you are in. Find your app's version history. If you can create a solution, add your app and flows to it. If not, make a test copy of your list and describe how you would promote a change.
+:::
+
+::: repairs
+Why would testing a repairs flow with real contractor addresses be a mistake?
+:::
+???
+What is a solution?
++ A package of related apps, flows and other parts that can be moved together
+- The answer to a quiz
+- A type of list column
+- A licence
+= Solutions support moving work between environments.
+! In the Power Platform, it is a container for components.
+???
+What are environment variables for?
++ Values that differ between development, test and live, so the app need not be edited
+- Recording the weather
+- Storing passwords in screen labels
+- Choosing colours
+= They keep configuration separate from the build.
+! Configuration belongs outside the app, and secrets never belong in labels.
+=== Governance: rules that help
+summary: Data loss prevention, naming, inventory and ownership, so the platform does not turn into a new sprawl.
+## The risk of success
+
+The tools make it easy to build, so organisations can end up with hundreds of apps and flows that nobody understands: the same sprawl as the static sites, with moving parts.
+
+## What administrators control
+
+**Data loss prevention (DLP) policies** group connectors so that business data cannot be passed to ones considered unsafe, or block some entirely. If a connector is blocked or your flow will not save, a policy is a likely reason. It is there for a purpose; raise the need rather than working round it.
+
+## What your team controls
+
+- **Naming:** for example `TeamHub - Approve requests`.
+- **An inventory:** one list recording each app and flow, its purpose, owner, second owner, data used, personal data (yes or no) and review date. (You know how to automate that review reminder.)
+- **Retirement:** switch off and remove what is no longer used.
+- **A short checklist** before sharing widely: owner, permissions, accessibility, data protection, testing, support.
+
+## Records and personal data
+
+Information created in your app may be a record that must be kept, found for an information request, or deleted on schedule. Decide this with your records and data protection colleagues.
+
+::: try
+Create the inventory list and add your Team Hub components. Set review dates and point your weekly reminder flow at it.
+:::
+
+::: tip
+Your inventory is itself a Team Hub: a list, a screen and a reminder.
+:::
+
+::: repairs
+Which questions would an information request about repairs ask of your app's data, and could you answer them?
+:::
+???
+What do DLP policies do?
++ Control which connectors can be used together, to stop data flowing to unsafe places
+- Delete all lists weekly
+- Speed up apps
+- Design screens
+= They are guard rails on data movement.
+! DLP is a protective policy on connectors.
+???
+Why keep an inventory of apps and flows?
++ So each has a known purpose, owner and review date
+- To make the platform slower
+- Because apps cannot run without it
+- To avoid testing
+= Knowing what exists is the basis of looking after it.
+! The inventory supports management, not execution.
+=== Testing, launch and helping people use it
+summary: Take your Hub from "works for me" to something colleagues adopt.
+## Test with real people
+
+Ask three people who did not build it to complete tasks **without help**. Watch. Where they hesitate, change the design, not the person.
+
+## A launch checklist
+
+- Every user story marked Must is met.
+- Permissions checked with a non-owner account.
+- Delegation warnings understood.
+- Failure notifications tested.
+- Accessibility checked.
+- Personal data process completed.
+- Owner and second owner named.
+- A one page "how to" and a way to report problems.
+
+## Replace, do not add
+
+If the old page and spreadsheet remain, people will use all three and the data splits again. Agree a date, move what is needed, and replace the old page with a link to the Hub.
+
+## Measure
+
+Return to your questions: are requests quicker? Is chasing reduced? Ask users after two weeks and again after three months.
+
+## Your finished project
+
+You should now have: lists with relationships and permissions, an app with search, forms and messages, flows for notification, approval and reminders with failure handling, a dashboard, a decision about external access, and an inventory entry. That is a working data driven service.
+
+::: try
+Run a 30 minute test with two colleagues. Record every hesitation. Fix the three most serious and write your one page guide.
+:::
+
+::: repairs
+What would convince a busy planner to stop using the old spreadsheet?
+:::
+???
+What is the best way to find usability problems?
++ Watch people who did not build it try real tasks without help
+- Ask only the builder
+- Count the screens
+- Wait a year
+= Observation shows where the design fails people.
+! The builder already knows how it works, so cannot see the confusion.
+???
+Why retire the old page and spreadsheet?
++ Otherwise data splits across places and goes stale again
+- Because SharePoint forbids two pages
+- To save screen space
+- To avoid training
+= One source of truth only works if it is the one used.
+! The reason is consistency of data and habits.
+=== What next: Copilot Studio, AI and going further
+summary: Where the platform goes from here, and how to keep learning as it changes.
+## Copilot Studio
+
+**Copilot Studio** builds assistants (agents) that answer questions using sources you give them, and can carry out actions. For the Hub, an agent could answer "which template do I use?" from the Resources list.
+
+Before trying it, check licensing, what it can read (an agent can reveal anything it is allowed to use), whether answers are correct, and how people reach a human.
+
+## AI inside the tools
+
+Microsoft keeps adding, changing and **removing** AI helpers in these tools: several design assistants were withdrawn in late 2026. Learn the underlying ideas (data, formulas, triggers, permissions), which have stayed stable. Treat anything AI generates as a draft to test.
+
+## When to hand over
+
+Bring in specialist developers or a supplier when you need complex integrations, high volumes, public services handling sensitive data, or when a failure would cause real harm. Your lists, stories and prototype make an excellent brief.
+
+## Keeping up
+
+- **Microsoft Learn** has free guided modules for each tool.
+- Microsoft publishes **release plans** and a page of **important changes and deprecations**. A **deprecated** feature is one being phased out.
+- Revisit your solution every few months.
+
+::: try
+Visit the Microsoft page "Important changes (deprecations) coming in Power Platform" and see whether anything affects what you built. Add a quarterly reminder to your inventory.
+:::
+
+::: remember
+Tools change. **Good data, clear ownership and respect for the user** do not.
+:::
+
+::: repairs
+Pick one idea from this course that would remove a real weekly frustration. Write it as a user story and give it an owner.
+:::
+???
+What is a sensible way to treat AI generated formulas or flows?
++ As drafts that must be understood and tested
+- As guaranteed correct
+- As a replacement for permissions
+- As something never to read
+= AI output can be wrong and tools change.
+! Always check what was produced.
+???
+What does "deprecated" mean?
++ The feature is being phased out and you should plan to move away
+- The feature is brand new
+- The feature is free
+- The feature is required by law
+= Deprecation signals future removal or end of support.
+! It is a warning of retirement.
+
+--- scenario
+A year on, your team has 14 apps and 30 flows, several made by people who have left, and one stopped working after a Microsoft change. Propose a recovery plan.
+>>>
+Start with an inventory of everything: purpose, owner, users, data, personal data and whether it is still used. Switch off or retire unused items after checking with users. Assign a named owner and second owner to each survivor, move important flows to appropriate accounts, and add failure notifications. For the broken one, read run history and Microsoft's important changes page, fix it and test. Introduce naming rules, a pre-sharing checklist, review dates with automated reminders, separate test copies or environments and solutions where available, a check of deprecations each quarter, and include apps and flows in the leaver process. Work with administrators on DLP policies and with data protection and records colleagues on anything holding personal data.

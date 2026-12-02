@@ -1,0 +1,343 @@
+# Power Apps: Building the Screens
+> Create a canvas app from your list, learn Power Fx, and make it searchable, safe to use and accessible on a phone.
+=== Your first canvas app
+summary: Generate an app from the Requests list, then learn your way around the studio by changing it.
+## Two kinds of app
+
+- **Canvas app:** you design the screens yourself, placing controls where you want. This course uses canvas apps.
+- **Model-driven app:** the screens are generated from a Dataverse data model. Strong for case management, and needs Dataverse.
+
+## Create it from your data
+
+Go to **make.powerapps.com** and choose to start from data, then pick your SharePoint site and the **Requests** list. (From the list itself, **Integrate** then **Power Apps** does something similar.) Menus move between releases, so look for the words rather than an exact position.
+
+You get a working app with a list of items, a detail view and an edit form.
+
+![A person taps an item in the gallery, sees its details, edits it in a form and the list updates](local:pp-screens.svg)
+
+## The studio
+
+- **Tree view** (left): every screen and control.
+- **Canvas** (middle): what you see.
+- **Properties** (right) and the **formula bar** (top): how a control looks and behaves.
+- **Preview** (play button, or F5): use the app.
+
+## Rename everything
+
+A new control is called something like `Gallery1`. Rename it `galRequests`. Common prefixes: `scr` screen, `gal` gallery, `frm` form, `btn` button, `txt` text input, `lbl` label. Formulas become readable.
+
+## Save, publish, share
+
+**Save** keeps your work. **Publish** makes the new version the one others get. Until you publish, users see the old version. Sharing is a separate step, and remember the data permissions.
+
+::: try
+Generate the app. Preview it and add a request, then check it appears in the list. Rename the screens, gallery and form. Change the header text to your Hub's name. Save and publish.
+:::
+
+::: repairs
+Which three facts would a planner most want to see in the gallery without tapping? Which belong only on the detail screen?
+:::
+???
+You saved your changes but colleagues still see the old app. What is most likely?
++ You have not published the new version
+- The internet has changed the app
+- Colleagues must reinstall Windows
+- Saving deletes the app
+= Publishing is what makes a saved version live for users.
+! Saving and publishing are separate steps.
+???
+Why rename controls from Gallery1 to something like galRequests?
++ Formulas and the tree view become much easier to read and maintain
+- It makes the app load offline
+- It is required by SharePoint
+- It encrypts the control
+= Clear names help you and whoever takes over.
+! Naming is about readability, not performance or security.
+=== Power Fx: formulas you already half know
+summary: The spreadsheet-like language behind Power Apps, with the handful of functions that do most of the work.
+## Like a spreadsheet, for screens
+
+**Power Fx** is the formula language of Power Apps. As in a spreadsheet, you say what something **should be**, and it updates itself when its inputs change.
+
+Each control has properties, and each property can hold a formula. A button's **OnSelect** says what happens when pressed. A label's **Text** says what it shows.
+
+## Everyday formulas
+
+Show the signed-in person's name:
+
+```
+"Hello " & User().FullName
+```
+
+Move to another screen:
+
+```
+Navigate(scrNew, ScreenTransition.None)
+```
+
+Show a warning colour for high priority (a label's Color):
+
+```
+If(ThisItem.Priority.Value = "High", Color.DarkRed, Color.Black)
+```
+
+Show a message:
+
+```
+Notify("Request saved", NotificationType.Success)
+```
+
+## Reading the pieces
+
+- `&` joins text.
+- `ThisItem` is the current row in a gallery.
+- `.Value` is how you read a **choice** column; a **person** column offers `.DisplayName` and `.Email`.
+- `If(condition, thenThis, otherwiseThis)` chooses.
+- `;` separates several actions in one formula. (Some regional settings use different separators.)
+
+## When it goes wrong
+
+A red underline means the formula has an error: hover to read it. The **App checker** (stethoscope icon) lists problems across the app.
+
+::: try
+Add a label at the top that greets the signed-in user. In the gallery, make High priority titles stand out, and **also** add the word "High" so colour is not the only signal. Add a button that navigates to your new request screen.
+:::
+
+::: remember
+Describe **what should be true**; the app keeps it true.
+:::
+
+::: repairs
+Write in plain English, then as an `If`, the rule: show "Overdue" when Needed by is before today and status is not Done. (`Today()` gives today's date.)
+:::
+???
+What does ThisItem mean inside a gallery?
++ The record belonging to the row being drawn
+- The whole list at once
+- The signed-in user
+- The app's name
+= Each row in a gallery evaluates formulas against its own record.
+! ThisItem refers to one row's data.
+???
+How do you read the text of a choice column called Status?
++ ThisItem.Status.Value
+- ThisItem.Status.Email
+- Status.Open()
+- User().Status
+= Choice columns are records, and Value holds the text.
+! Choice columns need .Value to get the text.
+=== Galleries, search and filtering
+summary: Show the right rows to the right person, sorted and searchable.
+## The Items property decides everything
+
+A gallery shows whatever its **Items** property produces. Start simple:
+
+```
+Requests
+```
+
+Only open ones, newest first:
+
+```
+SortByColumns(
+    Filter(Requests, Status.Value = "New"),
+    "Created", SortOrder.Descending
+)
+```
+
+## Add a search box
+
+Insert a text input called `txtSearch`, then:
+
+```
+Filter(Requests, StartsWith(Title, txtSearch.Text))
+```
+
+With an empty box this shows everything. `StartsWith` matches the **beginning** of the title. The `Search` function matches anywhere but, against SharePoint, is not delegated, so it only searches the records already fetched.
+
+## "Mine only"
+
+Add a toggle `tglMine` and combine:
+
+```
+Filter(
+    Requests,
+    StartsWith(Title, txtSearch.Text),
+    !tglMine.Value || 'Created By'.Email = User().Email
+)
+```
+
+Newer "modern" toggle controls use `.Checked` instead of `.Value`, so use whichever the formula bar suggests. `||` means "or", `!` means "not". Column names with spaces go in single quotes.
+
+## Design for the empty case
+
+When nothing matches, say so. Add a label whose **Visible** is:
+
+```
+IsEmpty(galRequests.AllItems)
+```
+
+with the text "No requests match. Clear the search or add a new one."
+
+::: try
+Build the search box and the "mine only" toggle. Add the empty message. Test with a search that matches nothing, one that matches the middle of a title, and your long title. Look for blue underlines or warning triangles and note them for the delegation lesson.
+:::
+
+::: repairs
+A planner wants "my area, not completed, oldest first". Write the three parts of that in plain English before writing a formula.
+:::
+???
+Which property controls which rows a gallery shows?
++ Items
+- Color
+- OnSelect
+- Width
+= Items holds the data expression the gallery displays.
+! The other properties control appearance or behaviour on tap.
+???
+Why add a message for an empty gallery?
++ So people know the screen worked and nothing matched, and what to do next
+- To make the app slower
+- Because galleries cannot be empty
+- To hide errors
+= A blank screen looks broken. A clear message guides the user.
+! Galleries can be empty, and users need to be told why.
+=== Forms, validation and saving
+summary: Collect information that is complete and correct, and tell people what happened.
+## The form does the heavy lifting
+
+An **edit form** is connected to a data source and shows one **card** for each field. Its mode decides what it does:
+
+```
+NewForm(frmRequest)
+```
+
+starts a blank record, and `EditForm(frmRequest)` edits the selected one. Save with:
+
+```
+SubmitForm(frmRequest)
+```
+
+Then respond to the result. In the form's **OnSuccess**:
+
+```
+Notify("Thank you. Your request has been logged.", NotificationType.Success);
+Back()
+```
+
+and in **OnFailure**:
+
+```
+Notify("That did not save. " & frmRequest.Error, NotificationType.Error)
+```
+
+## Validate before saving
+
+- Mark essential fields **Required**.
+- Disable the button until the form is acceptable. For the button's **DisplayMode**:
+
+```
+If(frmRequest.Valid, DisplayMode.Edit, DisplayMode.Disabled)
+```
+
+- Check sensible values, for example a Needed by date that is not in the past, and show the reason next to the field.
+
+## Patch: writing without a form
+
+`Patch` changes specific fields of a record, like the PATCH you may know from web APIs:
+
+```
+Patch(Requests, galRequests.Selected, {Status: {Value: "Done"}})
+```
+
+Use it for one-tap actions such as "Mark done".
+
+## Double taps
+
+People press buttons twice. Disabling the button while saving, or moving away from the screen on success, helps prevent duplicates.
+
+::: try
+Add a "New request" button using `NewForm` and navigation. Hide the Status field on new requests so they start as New. Add the success and failure messages. Add a "Mark done" button using `Patch`. Then try to break it: empty title, past date, very long text, double tap.
+:::
+
+::: remember
+Always tell the person **what happened** and **what to do next**.
+:::
+
+::: repairs
+Which fields must be required for a repair enquiry to be actionable, and which would only slow a tenant down?
+:::
+???
+What does SubmitForm do?
++ Validates the form and saves its record to the data source
+- Prints the form
+- Deletes the list
+- Shares the app
+= It writes the form's values, then runs OnSuccess or OnFailure.
+! SubmitForm is about saving the record.
+???
+What is Patch useful for?
++ Changing particular fields of a record without a whole form
+- Repairing a broken computer
+- Installing updates
+- Changing app colours
+= Patch writes only what you specify.
+! In Power Fx, Patch creates or modifies records.
+=== Delegation, accessibility and phones
+summary: The three things that separate a demonstration from something people can rely on.
+## Delegation, properly
+
+![A delegable query asks the data source for matching rows; a non-delegable one fetches only the first rows and filters those, missing matches](local:pp-delegation.svg)
+
+If a formula **can be delegated**, the data source searches all rows and returns the matches. If it **cannot**, the app fetches the first **500** rows (up to **2,000** if you change the data row limit) and works on those alone. Records beyond that are invisible, with no error. If any part of a query cannot be delegated, the whole query is treated that way.
+
+- The studio marks risky formulas with a **blue underline** and a warning.
+- Which functions delegate depends on the **data source and column type**. Check Microsoft's delegation list for SharePoint.
+- **Test with the row limit set to 1.** In settings, set the data row limit to 1: anything not delegated now returns almost nothing, and shows itself. Put the limit back afterwards.
+
+## Accessibility
+
+Public bodies have legal accessibility duties, and internal tools matter too.
+
+- Give controls an **AccessibleLabel**.
+- Do not rely on colour alone.
+- Use strong contrast and readable text sizes.
+- Make buttons large enough to tap.
+- Check the keyboard order, and run the **accessibility checker** in the app checker.
+
+## Phones
+
+Choose the phone or tablet layout at the start. Test on a real phone with the Power Apps mobile app. Check long text, the on-screen keyboard covering fields, and a poor signal.
+
+::: try
+Set the data row limit to 1 and use your search and toggle. Note what stops working and why, then restore it. Run the accessibility checker and fix every item you can. Complete a task using only the keyboard.
+:::
+
+::: tip
+A warning triangle is not decoration. With real data volumes it means **wrong answers**.
+:::
+
+::: repairs
+A manager's "all overdue enquiries" screen shows 12. The true figure is 40. Suggest what might be happening and how to prove it.
+:::
+???
+A non-delegable filter runs on a list of 6,000 items with the default settings. What happens?
++ Only the first 500 records are considered, so matches can be missed without an error
+- All 6,000 are checked more slowly
+- The app refuses to open
+- The list is shortened to 500
+= Non-delegable work happens on a limited set fetched to the app.
+! The data is untouched, but results can be incomplete.
+???
+What is a good way to expose delegation problems during testing?
++ Temporarily set the data row limit to 1
+- Add more colours
+- Use a bigger screen
+- Delete the search box
+= With a tiny limit, non-delegated queries visibly fail to find things.
+! The test works by shrinking how many rows can be processed locally.
+
+--- scenario
+Your app tested well with 30 requests. Six months later, with several thousand, people say old requests "have vanished" from search, a colleague cannot open the app at all, and someone using a screen reader cannot tell which items are urgent. Diagnose each.
+>>>
+Vanishing results suggest non-delegable formulas such as Search against SharePoint: only the first 500 or 2,000 rows are searched. I would look for warnings, test with the row limit at 1, rewrite using delegable functions such as Filter with StartsWith, index the filtered columns, and consider archiving. The colleague who cannot open it probably has either not had the app shared with them or lacks permission to the underlying lists, or needs a licence if a premium connector was added. The screen reader problem suggests urgency is shown only by colour or an unlabelled icon: I would add the word, set accessible labels, run the accessibility checker and test with the person.

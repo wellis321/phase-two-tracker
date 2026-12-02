@@ -1,0 +1,24 @@
+Power Platform|Microsoft's family of low-code tools: Power Apps, Power Automate, Power BI, Power Pages and Copilot Studio.
+low-code|Building software mostly by choosing, dragging and writing short formulas instead of writing whole programs.
+Power Apps|The Power Platform tool for building apps that show and change data.
+Power Automate|The Power Platform tool for automating steps, such as notifications and approvals.
+Power BI|Microsoft's tool for turning data into reports and dashboards.
+Power Pages|The Power Platform tool for building secure websites that external people can use.
+Copilot Studio|Microsoft's tool for building chat assistants (agents) that answer questions and carry out actions.
+Dataverse|The Power Platform's database service, with tables, relationships and role based security.
+premium connector|A connector that needs a paid Power Apps or Power Automate licence.
+canvas app|A Power Apps app whose screens you design yourself.
+model-driven app|A Power Apps app whose screens are generated from a Dataverse data model.
+Power Fx|The spreadsheet-like formula language used in Power Apps.
+delegation|Letting the data source do the filtering or sorting, so that all records are considered and not only the first few hundred.
+list view threshold|SharePoint's limit of 5,000 items that one query can work through, managed by filtering on indexed columns.
+lookup column|A list column that points to an item in another list instead of copying its details.
+trigger|The event that starts a flow.
+cloud flow|An automation in Power Automate that runs in Microsoft's cloud.
+dynamic content|Values from earlier steps of a flow that you can insert into later ones.
+DAX|The formula language used for calculations in Power BI.
+web role|In Power Pages, a group of visitors that is given particular permissions.
+table permissions|In Power Pages, rules saying what a web role may do with records and which records.
+environment variable|A setting stored separately from an app or flow so that it can differ between test and live.
+data loss prevention|Policies that control which connectors can be used together, to stop information flowing to unsafe places.
+user story|A short description of a need: as a someone, I want something, so that there is a benefit.

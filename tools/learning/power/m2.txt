@@ -1,0 +1,211 @@
+# Data First: Lists That Can Carry an App
+> Design the columns, link the lists, control who sees what, and understand the limits before they surprise you.
+=== Designing a list properly: columns and types
+summary: Turn the project sketch into columns with the right types, because every later tool depends on them.
+## The list is the foundation
+
+Apps, automations and dashboards are only as good as the data under them. Ten minutes of design saves days of repair work.
+
+## One row, one thing
+
+Each **row** is one thing (one request). Each **column** is one fact about it. Do not put two facts in one column ("Smith, urgent") and do not create columns such as "Comment 1", "Comment 2", "Comment 3".
+
+## The Requests list
+
+Create a list called **Requests** with these columns:
+
+- **Title** (single line of text): a short summary.
+- **Details** (multiple lines, plain text).
+- **Category** (choice): Equipment, Access, Training, Other.
+- **Priority** (choice): Low, Normal, High.
+- **Status** (choice): New, In progress, Waiting, Done. Default New.
+- **Needed by** (date).
+- **Estimated cost** (currency).
+- **Assigned to** (person).
+
+You do not need a "requested by" or "date raised" column: lists already record **Created By** and **Created**.
+
+## Why types matter
+
+A **choice** column stops "done", "Done" and "complete" being three different things. A **date** column can be sorted and compared. A **person** column knows the email address, so an automation can write to that person.
+
+::: tip
+Name columns **without spaces** when you first create them (`NeededBy`), then rename to "Needed by". SharePoint keeps the original as a hidden **internal name**, which shows up in formulas and automations, and the tidy version is much easier to read there.
+:::
+
+::: try
+Create the Requests list in Microsoft Lists, on a site you are allowed to experiment in or in "My lists". Add eight made-up requests with a spread of statuses and priorities. Include one with a very long title and one with empty optional fields: these will test your app later.
+:::
+
+::: repairs
+For a repairs enquiry, which facts should be choices rather than free text? What reporting becomes impossible if they are typed by hand?
+:::
+???
+Why use a choice column for Status?
++ It keeps values consistent so they can be filtered, counted and used in automations
+- It makes the list load without the internet
+- It hides the status from users
+- It allows any spelling
+= Consistent values are what make filtering and reporting reliable.
+! The point of a choice column is to limit values to an agreed set.
+???
+Which design is best for recording many comments on one request?
++ A separate Comments list, with each comment as its own row linked to the request
+- Columns called Comment1 to Comment10
+- Typing all comments into the Title
+- A new Requests list for each comment
+= One row per thing keeps the data flexible however many there are.
+! Numbered columns run out and are hard to search or report on.
+=== Linking lists: lookups and one-to-many
+summary: Why you split information into related lists, and how a lookup joins them.
+## Two lists, one link
+
+Your Hub also needs a **Resources** list: guides, templates and contacts. Each resource belongs to a category, and requests do too. Rather than typing category details repeatedly, keep them once.
+
+Create a **Categories** list with **Title** and **Owner** (person). Then, in Requests and Resources, make **Category** a **lookup** column pointing at Categories.
+
+![One category linked to many requests; changing the category owner updates every linked request](local:pp-relationships.svg)
+
+This is a **one-to-many** relationship: one category, many requests. The request holds a **pointer**, not a copy. Change the owner of a category and every request sees the new owner.
+
+## Lists are not a full database
+
+A lookup is useful but limited. SharePoint does not give you all the protections of a relational database: complex rules, many-to-many relationships and transactions are harder or absent. Lookups also add load, and views that use many lookup and person columns can hit errors on large lists.
+
+## Rule of thumb
+
+- A **short fixed set** (Low, Normal, High): choice column.
+- A set with **its own details** or that others maintain: separate list with a lookup.
+
+::: try
+Create the Categories list with four rows, each with an owner (use yourself for testing). A column cannot simply be switched from choice to lookup, so delete the Category choice column in Requests and add a new lookup column with the same name, then set it on your test rows. Create the **Resources** list with Title, Description, Link (hyperlink), Category (lookup) and **Review date**. Add six made-up resources, two with a review date in the past.
+:::
+
+::: remember
+Store a fact **once** and point to it.
+:::
+
+::: repairs
+Trades, areas and contractors are all candidates for their own lists. Which of them has details of its own that would otherwise be retyped?
+:::
+???
+What does a lookup column store?
++ A link to a row in another list
+- A separate copy of the whole other list
+- A picture of the other list
+- A password
+= It points at the related item, so details live in one place.
+! The value of a lookup is that it refers rather than copies.
+???
+When is a plain choice column enough?
++ When the options are a short fixed set with no extra details of their own
+- When each option has its own owner and contact details
+- When options change daily and need history
+- Never
+= Simple fixed values do not need their own list.
+! Options that carry details or are maintained by others deserve a list.
+=== Permissions: who can see and change what
+summary: The app does not protect the data. The data source does, and this catches out almost everyone.
+## The most important sentence in this module
+
+**Hiding something in an app does not secure it.** If a person has permission to the list, they can open the list directly, however carefully the app hides things.
+
+![An app hides a column but the same person can still open the list directly; permissions on the list are what protect it](local:pp-permissions.svg)
+
+## How access works
+
+To use your app a person needs **both**:
+
+1. The **app shared** with them, and
+2. Permission to the **data** it uses, at the level they need (read, or contribute to add and edit).
+
+Forgetting the second is the classic "it works for me but not for them".
+
+## Keeping it sensible
+
+- Give permissions to **groups**, not to individuals one at a time.
+- Use **least privilege**: the minimum needed.
+- Lists offer **item-level permissions** settings such as "people can read only items they created". It is useful for simple cases, but people with higher rights still see everything, and managing unique permissions item by item becomes slow and confusing.
+- If you need rules such as "managers see cost, others do not", that is a strong reason to consider **Dataverse**, which has finer security.
+
+## Personal information
+
+If your list will hold personal data, follow your organisation's data protection process **before** adding real records. Collect only what you need and decide how long to keep it.
+
+::: try
+Write a small table on paper: rows for **requester**, **team member**, **manager**; columns for **see all**, **see own**, **add**, **edit status**, **delete**. Fill it in. Then check how your list permissions could actually deliver each cell, and mark the cells they cannot.
+:::
+
+::: repairs
+A list holds vulnerability notes about households. Why is "the app does not show that column" not an acceptable protection?
+:::
+???
+An app hides the Cost column from ordinary users. Those users have read access to the list. Can they see costs?
++ Yes, by opening the list or another tool connected to it
+- No, the app protects the data everywhere
+- Only on a Tuesday
+- Only if they are developers
+= Security is applied at the data source, not by what a screen chooses to show.
+! Hiding in the app is a convenience for users, not a security control.
+???
+What does a colleague need in order to use your app?
++ The app shared with them and permission to the underlying data
+- Only a link to the app
+- Only permission to the list
+- Your password
+= Both are required. Passwords must never be shared.
+! Sharing the app alone does not grant access to the data behind it.
+=== Limits you must know: 5,000, delegation and when to move to Dataverse
+summary: Large lists behave differently. Learn the thresholds now so your app still works in a year.
+## It worked with ten rows
+
+Many apps are tested with a handful of records and fail quietly when there are thousands.
+
+## The list view threshold
+
+SharePoint limits how many items one query can work through: the **list view threshold** is **5,000**. A list can hold far more than that, but views and queries must **filter on an indexed column** first. An **index** is like the index of a book: it lets the system jump to matching rows.
+
+In list settings, add indexes **early** to the columns you filter or sort by, such as Status, Category and Created.
+
+## A preview of delegation
+
+Power Apps prefers to ask the data source to do the filtering. This is called **delegation**. If a formula cannot be delegated, the app fetches only the first **500** records (you can raise it to **2,000**) and filters those. The answer can then be **silently wrong**. You will practise this in the next module.
+
+## Lists or Dataverse?
+
+Stay with **lists** when the data is modest, the rules are simple and a standard licence matters.
+
+Consider **Dataverse** when you need finer security, richer relationships, business rules held with the data, large volumes, a Power Pages website, or proper movement between test and live. The price is licensing and more to learn.
+
+::: try
+In your Requests list settings, find **Indexed columns** and add indexes for Status and Category. Then estimate growth: how many requests a week, for how many years? If you will pass a few thousand, write down how you would archive completed ones.
+:::
+
+::: tip
+Decide the **retention** rule (how long records are kept, then what happens) while the list is empty. It is hard to agree later.
+:::
+
+::: repairs
+If a team raises 50 enquiries a day, roughly how many weeks until a single list passes 5,000? What would you index first?
+:::
+???
+Why add an index to the Status column?
++ So large lists can be filtered by it without hitting the threshold
+- To change its colour
+- To stop anyone editing it
+- To turn it into a lookup
+= Filtering on an indexed column keeps queries workable on large lists.
+! An index is about finding rows efficiently, not appearance or permissions.
+???
+Which is a good reason to consider Dataverse?
++ You need finer security rules and a public facing website
+- You have ten rows and one user
+- You prefer typing in Word
+- You want to avoid any licensing
+= Those needs are where Dataverse is strong.
+! Small, simple solutions are often better left in lists, and Dataverse adds licensing.
+
+--- scenario
+A colleague proposes a single list called "Everything" with columns for requests, resources, contractor contacts and comments, shared with the whole organisation with edit rights. What would you change and why?
+>>>
+I would split it into separate lists for requests, resources, categories and comments, so each row describes one thing and columns are not mostly empty. Categories would be linked with lookups so details are stored once, and comments would be one row each. I would set column types (choice, date, person) so data is consistent, and index the columns used to filter. On permissions I would apply least privilege using groups: most people can read resources and add requests, fewer can change status, very few can delete or edit contacts. I would remind them that hiding things in an app does not secure them, check whether any personal data is involved before real records go in, and decide how long records are kept. If different people must see different fields, I would raise Dataverse and its licensing as an option.
