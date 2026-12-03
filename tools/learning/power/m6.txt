@@ -1,5 +1,5 @@
-# Opening It Up With Power Pages
-> Choose the right route for outside people, then build a private Power Pages site step by step, and secure it before anyone sees it.
+# Opening It Up With Power Pages (preview)
+> Preview: these steps have not yet been tried in our own setup. Choose the right route for outside people, then build a private Power Pages site step by step, and secure it before anyone sees it.
 === Who is outside? Choosing how to reach people
 summary: Canvas apps are not public websites. Pick the right route for external visitors.
 ## Where we are
@@ -63,7 +63,7 @@ You've decided what outside people need. Now we build a **private** practice sit
 
 ## Check first
 
-I believe we have Power Pages, but check you can open **make.powerpages.microsoft.com** and create a site in an environment you're allowed to use. If you can't, read these lessons and sketch the pages instead.
+We have Power Pages licences. Check you can open **make.powerpages.microsoft.com** and create a site in an environment you're allowed to use. If you can't, read these lessons and sketch the pages instead.
 
 ## An important difference
 
@@ -132,7 +132,15 @@ At this point the list will probably say there's **no permission**. Good. Nothin
 
 ## Linking a request to its sender
 
-For "my requests" to work, a new row must be saved with the signed-in person as **Requester**. The form has a setting to associate the signed-in user with the record; depending on your version it is in the form's settings or the Portal Management app. Search Microsoft Learn for "associate current user basic form" and check it works with a test account.
+For "my requests" to work, a new row must be saved with the signed-in person as **Requester**:
+
+1. Open the **Portal Management** app for your site.
+2. Find **Basic Forms** and open the form on your New request page.
+3. On **Additional Settings**, tick **Associate Current Portal User on Insert**.
+4. Choose **Requester** as the portal user lookup column, then save.
+5. Back in the design studio, **Sync** the site.
+
+You'll check it works after setting permissions in the next lesson.
 
 ## Write for people who haven't had our training
 
@@ -193,7 +201,7 @@ Giving **Anonymous Users** read access with **Global** access type publishes **e
 ## Test like a stranger
 
 1. Signed out, in a private window: what can you see?
-2. Signed in as test person A: can you see B's requests?
+2. Signed in as test person A: can you see B's requests? (If you have no second test account, ask a colleague to be person B.)
 3. Change an identifier in the address: do you get someone else's item?
 
 Use made-up data, and only test sites you're responsible for.

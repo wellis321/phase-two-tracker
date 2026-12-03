@@ -18,8 +18,8 @@ Cloud flows can be **automated** (something happens), **instant** (someone press
 
 1. At **make.powerautomate.com**, create an **automated cloud flow** called `TeamHub - New request`.
 2. Trigger: SharePoint **When an item is created**, pointing at Requests.
-3. Action: **Post message in a chat or channel** in Teams, or **Send an email**.
-4. Add **dynamic content** from the trigger: Title, Priority and the link to the item.
+3. Add the action **Send an email (V2)** from Office 365 Outlook. Put your own address in **To**.
+4. In the subject and body, add **dynamic content** from the trigger: Title, Priority Value and Link to item. It's offered by the lightning bolt icon, or in a panel as you click into a box.
 5. Save, then test.
 
 The first time you use a connector you sign in, creating a **connection**. The flow acts as that account, so messages come from you and it can only do what you can.
@@ -39,6 +39,17 @@ Which events about an enquiry deserve a message, and which would just be noise?
 ## Before we move on
 
 1. Adding a request in the app sends you a message.
+
+## You should now see
+
+- An email within a few minutes of adding a request.
+- A green tick against each step in run history.
+
+## If it didn't work
+
+- **No run listed:** check the trigger points at the same site and list as your app. It can take a few minutes.
+- **A red step:** open it and read the error.
+- **No email:** check your junk folder and the To address.
 ???
 What is a trigger?
 + The event that starts a flow
@@ -61,22 +72,36 @@ summary: Let the flow ask a person, wait for the answer and act on it.
 
 We now hear about new requests. Next, bigger ones should wait for a person to say yes.
 
-## Add a decision
+## Build it step by step
 
-After the trigger, add a **condition**: is Estimated cost greater than 100? If not, update the item's Status to "In progress".
+Create a new automated flow, `TeamHub - Approve requests`, with the trigger **When an item is created** on Requests.
 
-## Add an approval
+**1. The decision.** Add a **Condition**. On the left choose **Estimated cost**, in the middle **is greater than**, on the right type `100`. You now have a True branch and a False branch.
 
-In the "yes" branch add **Start and wait for an approval**. Pick "first to respond", write a clear title, name yourself as approver and include the details and link. The approver can answer in Teams or Outlook. The flow **pauses** until they do.
+**2. Small requests (False).** Add SharePoint **Update item**. Choose the site and Requests. For **Id** use the trigger's **ID**, for **Title** use the trigger's **Title**, and set **Status Value** to In progress.
 
-Then check the **Outcome**:
+**3. Big requests (True).** Add **Start and wait for an approval**:
 
-- **Approve:** set Status to "In progress" and tell the requester.
-- **Reject:** set Status to "Waiting" and send the approver's comments.
+- Approval type: **Approve/Reject - First to respond**
+- Title: type "Approve request:" then add the trigger's Title
+- Assigned to: your own email address
+- Details: add Details and Estimated cost
+- Item link: Link to item
+
+**4. The answer.** Under the approval, add a second **Condition**: **Outcome** is equal to `Approve`.
+
+- True: **Update item** as above with Status In progress, then **Send an email (V2)** to **Created By Email**.
+- False: **Update item** with Status Waiting, then email Created By Email, including the approver's **Comments**. The designer may wrap these steps in **For each**. That's normal, because there can be several responses.
 
 ## Plan for silence
 
-A run can't wait for ever: the limit is **30 days**. Set a **timeout** on the approval and add a path that reminds or escalates.
+A run can't wait for ever: the limit is **30 days**.
+
+1. Select the approval, open its **Settings** and set the **timeout** duration to `P7D`, which means seven days.
+2. Below the approval, add a **parallel branch** containing **Send an email** to remind or escalate.
+3. In that email's settings, under **Run after**, tick **has timed out** and untick **is successful**.
+
+To test it, set the timeout to `PT2M` (two minutes), then put it back.
 
 ## A trap to avoid
 
@@ -87,7 +112,7 @@ A flow triggered when an item is **created or modified** that then **updates** t
 **Apply to each** repeats steps for each item in a set. Filter before looping, because every pass uses up actions.
 
 ::: try
-Build the condition and approval. Test approve, then reject with a comment. Decide what should happen after seven days of silence and build it.
+Add a request costing 50, then one costing 150. Approve the second. Add another, reject it with a comment, and test the two minute timeout.
 :::
 
 ::: repairs
@@ -97,6 +122,18 @@ Urgent work sits with someone on leave. Who should it go to next, and who agrees
 ## Before we move on
 
 1. Requests over 100 wait for approval; smaller ones move straight on.
+
+## You should now see
+
+- The 50 request moves to In progress by itself.
+- The 150 request sends you an approval, in email or the Teams Approvals app.
+- Rejecting sets Waiting and emails your comment.
+
+## If it didn't work
+
+- **Update item asks for other fields:** they're marked required in the list. Fill each from the trigger.
+- **No approval arrives:** the first one in an environment can take several minutes. Look in run history to see whether it's waiting.
+- **Everything goes to False:** the request had no Estimated cost, or one of 100 or less.
 ???
 What happens at "Start and wait for an approval"?
 + The flow pauses until someone responds or it times out
@@ -114,42 +151,72 @@ Why can a "created or modified" trigger be risky?
 = Each update counts as a modification, which starts another run.
 ! The hazard is a self-triggering loop.
 === Scheduled reminders and keeping content fresh
-summary: Use a schedule to chase overdue requests and out of date resources automatically.
+summary: Use a schedule to find out of date resources and tell the right person.
 ## Where we are
 
 Our flows react to people. Now let's have one that works to a timetable, so our resources don't go stale the way our pages have.
 
 ![Every Monday the flow finds resources past their review date and sends each owner one message](local:pp-reminder.svg)
 
-## Build the weekly review
+## Find what is overdue
 
-1. Create a **scheduled** flow, `TeamHub - Weekly review`, every Monday at 08:00. Set the **time zone**.
-2. Add SharePoint **Get items** on Resources with this **filter query**:
+1. Create a **scheduled** flow, `TeamHub - Weekly review`. Repeat every **1 week**.
+2. In the **Recurrence** step choose **Monday**, hour **8**, and the **London** time zone.
+3. Add SharePoint **Get items** and choose your site and the **Resources** list.
+4. Open its advanced parameters and find **Filter Query**. Type `ReviewDate le '` , then insert the expression below using the **fx** button, then type the closing `'`.
 
 ```
-ReviewDate le '@{utcNow('yyyy-MM-dd')}'
+formatDateTime(utcNow(), 'yyyy-MM-dd')
 ```
 
-3. For each result, find the category owner and send a message.
-4. Better still, gather them into **one** summary per person.
+The query uses the column's **internal name**, and `le` means "less than or equal to".
 
-The query uses the column's **internal name**, and `le` means "less than or equal to". Without extra settings, **Get items** returns at most 100 rows.
+## Tell each category owner
 
-## Be kind to inboxes
+A resource knows its category, but the owner is held in the **Categories** list. So we look it up.
 
-Fewer messages, each one saying why you got it and what to do, with a link.
+1. Add **Apply to each** (it may be called **For each**) and give it the **value** from Get items.
+2. Inside it, add SharePoint **Get item** (singular). Choose Categories, and for **Id** pick **Category Id** from the dynamic content.
+3. Still inside, add **Send an email (V2)**. For **To**, pick **Owner Email** from the Get item step. Include the resource Title and Link to item.
+
+## Then: one summary instead of many
+
+Fewer messages are kinder.
+
+1. Above the loop, add **Initialize variable**: name `ReviewList`, type **String**.
+2. Replace the email inside the loop with **Append to string variable**: add the resource Title, its link and a new line. You can then remove Get item.
+3. After the loop, add a **Condition**: ReviewList **is not equal to**, with the right side left empty.
+4. In True, send one email to yourself containing ReviewList.
+
+Sending one summary to each owner is a good stretch goal once this works.
 
 ::: try
-Use **Test** to run it now. It should find exactly your two out of date resources. Then change it to send one message listing both.
+Use **Test**, then **Manually**. Do the per-owner version first, then change it to the single summary.
+:::
+
+::: tip
+**Get items** returns at most 100 rows unless you turn on pagination or raise Top Count.
 :::
 
 ::: repairs
 Which repairs information has a "must be checked by" date? How early should the owner hear?
 :::
 
+## You should now see
+
+- The first version sends two emails, one for each out of date resource.
+- The second sends one email listing both.
+
+## If it didn't work
+
+- **Filter Query error:** check both single quotes are there, and that the internal name is `ReviewDate`.
+- **Get item fails:** one of the resources has no Category.
+- **No Owner Email:** the category has no Owner set.
+
 ## Before we move on
 
 1. A Monday reminder that finds only what is overdue.
+
 ???
 Why use a filter query on Get items?
 + To retrieve only the rows needed, which is faster and avoids limits
@@ -178,9 +245,13 @@ Three automations work on a good day. Now let's plan for the bad ones.
 
 Each step has **Configure run after** settings: it can run when the one before **succeeded, failed, was skipped or timed out**.
 
-1. Put the main steps in a **Scope** called Try.
-2. Add a second scope that runs only if Try **failed** or **timed out**.
-3. In it, message the flow's owners with a link to the run.
+Use your approval flow:
+
+1. Add a **Scope** action (found under Control) straight after the trigger and rename it `Try`.
+2. Drag the steps into it, starting with the first condition. If a step won't move, copy and paste it inside, then delete the original.
+3. After `Try`, add a second Scope called `If it fails`.
+4. Open its settings, find **Run after**, tick **has failed** and **has timed out**, and untick **is successful**.
+5. Inside it, add an email to yourself: "The approval flow failed. Check its run history."
 
 ## Test like a pessimist
 
@@ -196,7 +267,7 @@ A flow that lives in one person's account is a risk to all of us.
 - Read the warning emails: flows can be switched off after repeated failures or long inactivity.
 
 ::: try
-Add Try and failure scopes to your approval flow, force a failure and check you're told. Add a colleague as co-owner.
+Add Try and failure scopes to your approval flow, then force a failure by changing the approver to an address that doesn't exist. Add a request over 100, check you're told, and put the address back. Add a colleague as co-owner.
 :::
 
 ::: remember
@@ -210,6 +281,16 @@ An emergency alert flow fails on a Saturday. Who finds out, and what's our manua
 ## Before we move on
 
 1. Every flow has a co-owner, a description and a failure path.
+
+## You should now see
+
+- An email telling you the flow failed.
+- "If it fails" shown as skipped on a normal run.
+
+## If it didn't work
+
+- **No failure email:** check the Run after ticks on the second scope.
+- **The failure email arrives every time:** "is successful" is still ticked.
 ???
 What does "Configure run after" let you do?
 + Choose what runs when an earlier step fails, times out or is skipped

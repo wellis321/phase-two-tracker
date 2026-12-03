@@ -1,7 +1,7 @@
 # Power Apps: Building the Screens
 > Create a canvas app from your list, learn Power Fx, and make it searchable, safe to use and accessible on a phone.
 === Your first canvas app
-summary: Generate an app from the Requests list, then learn your way around the studio by changing it.
+summary: Build an app on the Requests list from a blank screen, so we all have the same layout and the same names.
 ## Where we are
 
 The data is in place. Now for the part people will actually see.
@@ -10,29 +10,65 @@ The data is in place. Now for the part people will actually see.
 
 We'll build a **canvas app**, where we design the screens ourselves. The other kind, **model-driven**, generates screens from a Dataverse model.
 
-## Let's create it
-
-1. Go to **make.powerapps.com** and choose to start from data.
-2. Pick the SharePoint site and the **Requests** list. (From the list itself, **Integrate** then **Power Apps** does something similar.)
-3. Wait for it to generate: a list of items, a detail view and an edit form.
-
-Microsoft moves menus around, so look for the words rather than a position.
+Power Apps can generate an app for you, but the layout it makes changes from time to time. We'll start **blank**, so that your screen matches these lessons.
 
 ![A person taps an item in the gallery, sees its details, edits it in a form and the list updates](local:pp-screens.svg)
 
-## Finding your way
+## Create the app and connect the list
 
-- **Tree view** (left): every screen and control.
-- **Canvas** (middle): what people see.
-- **Properties** (right) and **formula bar** (top): how a control looks and behaves.
-- **Preview** (the play button, or F5): try it.
+1. Go to **make.powerapps.com**, choose **Create**, then the option for a **blank canvas app**. Call it **Team Hub** and pick the **phone** layout.
+2. Open the **Data** pane on the left, choose **Add data**, search for **SharePoint**, pick your site and tick **Requests**.
+3. Open the **Tree view**. Double click `Screen1` and rename it `scrBrowse`.
+4. Add two more blank screens and name them `scrDetail` and `scrEdit`.
+
+Where the **Insert** pane offers both a modern and a **classic** version of a control, choose **classic**. Our formulas are written for those.
+
+To set a property, select the control, pick the property in the box to the left of the formula bar, and type the formula.
+
+## Screen 1: the list of requests (scrBrowse)
+
+1. Insert a **Vertical gallery**. Rename it `galRequests` and set **Items** to `Requests`.
+2. In its settings choose the **Title and subtitle** layout. Select the subtitle and set **Text** to `ThisItem.Status.Value`.
+3. Set the gallery's **OnSelect** to:
+
+```
+Navigate(scrDetail)
+```
+
+4. Insert a **Button** above the gallery, name it `btnNew`, set its **Text** to `"New request"` and its **OnSelect** to:
+
+```
+NewForm(frmRequest); Navigate(scrEdit)
+```
+
+This shows an error until we create `frmRequest` below. That's expected.
+
+## Screen 2: one request (scrDetail)
+
+1. Insert a **Display form** and name it `frmDetail`.
+2. Set **DataSource** to `Requests` and **Item** to `galRequests.Selected`.
+3. Use **Edit fields** to show Title, Details, Category, Priority, Status, Needed by and Estimated cost.
+4. Add a button with Text `"Back"` and OnSelect `Back()`.
+5. Add a button with Text `"Edit"` and OnSelect:
+
+```
+EditForm(frmRequest); Navigate(scrEdit)
+```
+
+## Screen 3: add or change (scrEdit)
+
+1. Insert an **Edit form** and name it `frmRequest`.
+2. Set **DataSource** to `Requests` and **Item** to `galRequests.Selected`.
+3. Use **Edit fields** to show the same seven fields.
+4. Add a button named `btnSave`, Text `"Save"`, OnSelect `SubmitForm(frmRequest); Back()`.
+5. Add a button with Text `"Cancel"` and OnSelect `ResetForm(frmRequest); Back()`.
 
 ## Name things as we go
 
-`Gallery1` tells us nothing. We'll use `scr` for screens, `gal` galleries, `frm` forms, `btn` buttons, `txt` text boxes and `lbl` labels, so `galRequests`, `frmRequest`.
+`Button3` tells us nothing. We use `scr` for screens, `gal` galleries, `frm` forms, `btn` buttons, `txt` text boxes and `lbl` labels.
 
 ::: try
-Preview the app, add a request and check it appears in the list. Rename the gallery to `galRequests`, the edit form to `frmRequest` and the add or edit screen to `scrEdit`. Put "Team Hub" in the header. Save, then publish.
+Add a label saying "Team Hub" at the top of `scrBrowse`. Select that screen and press **Preview** (the play button, or F5). Add a request, open it, edit it, and check the change appears in the list. Then **Save** and **Publish**.
 :::
 
 ::: remember
@@ -43,9 +79,23 @@ Preview the app, add a request and check it appears in the list. Rename the gall
 Which three facts would a planner want to see without tapping? Which belong only on the detail screen?
 :::
 
+## You should now see
+
+- Your test requests listed on the first screen.
+- Tapping one shows its details, and **Edit** opens the same request in a form.
+- A new request appears both in the app and in the SharePoint list.
+
+## If it didn't work
+
+- **A red error mentions a name:** the control or screen name doesn't match. Compare spelling in the Tree view.
+- **The list is empty:** check Items is `Requests`, with no quote marks.
+- **A new request doesn't save:** a required field is empty, or you only have read access to the list.
+- **A new request isn't showing:** add a Refresh button with OnSelect `Refresh(Requests)`.
+
 ## Before we move on
 
-1. A published app with renamed controls.
+1. A published app with three screens, named as above.
+
 ???
 You saved your changes but colleagues still see the old app. What is most likely?
 + You have not published the new version
@@ -66,7 +116,7 @@ Why rename controls from Gallery1 to something like galRequests?
 summary: The spreadsheet-like language behind Power Apps, with the handful of functions that do most of the work.
 ## Where we are
 
-We have a generated app. Let's start making it ours, with formulas.
+We have a working three screen app. Let's start making it ours, with formulas.
 
 ## Like a spreadsheet, for screens
 
@@ -108,8 +158,26 @@ Notify("Request saved", NotificationType.Success)
 
 A red underline means an error: hover to read it. The **App checker** lists problems.
 
+## Do it step by step
+
+1. On `scrBrowse`, insert a **Text label** near the top and set its **Text** to the greeting formula above.
+2. In `galRequests`, select the title label and set its **Color** to the high priority formula.
+3. With the first row of the gallery still selected (use the pencil icon if you need it), insert a label. Set its **Text** to:
+
+```
+If(ThisItem.Priority.Value = "High", "High", "")
+```
+
+4. Insert one more label in the same row, with Text `"Overdue"`, and set its **Visible** to:
+
+```
+!IsBlank(ThisItem.'Needed by') && ThisItem.'Needed by' < Today() && ThisItem.Status.Value <> "Done"
+```
+
+In plain words: there is a date, it has passed, and the request isn't done. `&&` means "and".
+
 ::: try
-Add the greeting label at the top. Make High priority titles stand out **and** show the word "High", so colour isn't the only signal. Add an "Overdue" label whose Visible is true when Needed by is before `Today()` and Status isn't "Done".
+First edit one test request so that its Needed by date is in the past. Then change its Status to Done and check that "Overdue" disappears.
 :::
 
 ::: remember
@@ -123,6 +191,17 @@ Say the overdue rule in plain English first. If we can't, the formula won't be r
 ## Before we move on
 
 1. Your gallery greets the user and flags high and overdue items.
+
+## You should now see
+
+- Your name in the greeting.
+- "High" beside high priority requests.
+- "Overdue" only on unfinished requests whose date has passed.
+
+## If it didn't work
+
+- **'Needed by' is not recognised:** the column is named differently. Type a single quote and pick it from the suggestions.
+- **The label appears once, not on each row:** it was added to the screen rather than inside the gallery. Delete it and insert it with the first row selected.
 ???
 What does ThisItem mean inside a gallery?
 + The record belonging to the row being drawn
@@ -158,7 +237,7 @@ SortByColumns(
 
 ## Add search
 
-Insert a text input, call it `txtSearch`, and set Items to:
+Make room above the gallery, insert a **classic Text input**, name it `txtSearch`, clear its **Default** property, and set the gallery's **Items** to:
 
 ```
 Filter(Requests, StartsWith(Title, txtSearch.Text))
@@ -168,7 +247,7 @@ An empty box shows everything. `StartsWith` matches the **start** of a title. `S
 
 ## Add "mine only"
 
-Insert a toggle called `tglMine`:
+Insert a **classic Toggle**, name it `tglMine`, label it "Mine only", and replace the gallery's Items with:
 
 ```
 Filter(
@@ -178,7 +257,7 @@ Filter(
 )
 ```
 
-Newer "modern" toggles use `.Checked` rather than `.Value`; use whichever the formula bar offers. `||` means "or" and `!` means "not".
+If you used a modern control by mistake, `.Text` or `.Value` will show an error. `||` means "or" and `!` means "not".
 
 ## When nothing matches
 
@@ -199,6 +278,18 @@ A planner wants "my area, not completed, oldest first". Write the three parts in
 ## Before we move on
 
 1. Search, "mine only" and an empty message all behave.
+
+## You should now see
+
+- Typing the first letters of a title narrows the list.
+- The toggle shows only requests you created.
+- The message appears when nothing matches.
+
+## If it didn't work
+
+- **Error on txtSearch.Text:** the box is a modern control. Replace it with the classic Text input.
+- **Search finds nothing:** it matches the start of the title only.
+- **A blue underline:** a delegation warning. It still works with our small list. We deal with it two lessons from now.
 ???
 Which property controls which rows a gallery shows?
 + Items
@@ -225,20 +316,20 @@ People can find requests. Now they need to add and change them reliably.
 
 ## The form does the heavy lifting
 
-Our generated **edit form** has a **card** for each field. Start a blank one with `NewForm(frmRequest)`, edit the chosen one with `EditForm(frmRequest)`, and save with:
+Our **edit form** has a **card** for each field. We already start a blank one with `NewForm(frmRequest)`, edit one with `EditForm(frmRequest)`, and save with:
 
 ```
 SubmitForm(frmRequest)
 ```
 
-In the form's **OnSuccess**:
+Select `frmRequest` and set its **OnSuccess** to:
 
 ```
 Notify("Thank you. Your request has been logged.", NotificationType.Success);
 Back()
 ```
 
-In **OnFailure**:
+And its **OnFailure** to:
 
 ```
 Notify("That did not save. " & frmRequest.Error, NotificationType.Error)
@@ -246,7 +337,9 @@ Notify("That did not save. " & frmRequest.Error, NotificationType.Error)
 
 ## Stop bad data at the door
 
-Mark essential fields **Required**, and set the save button's **DisplayMode** to:
+Now change `btnSave`'s **OnSelect** to just `SubmitForm(frmRequest)`. The form's OnSuccess takes us back, so a failed save stays on screen.
+
+Make essential columns required in the list settings, and set `btnSave`'s **DisplayMode** to:
 
 ```
 If(frmRequest.Valid, DisplayMode.Edit, DisplayMode.Disabled)
@@ -260,8 +353,28 @@ If(frmRequest.Valid, DisplayMode.Edit, DisplayMode.Disabled)
 Patch(Requests, galRequests.Selected, {Status: {Value: "Done"}})
 ```
 
+## Hide Status on new requests
+
+In the Tree view, open `frmRequest` and select the card whose name starts with **Status**. Set its **Visible** to:
+
+```
+frmRequest.Mode <> FormMode.New
+```
+
+The list's default still sets new requests to New.
+
+## Add "Mark done"
+
+On `scrDetail`, add a button with Text `"Mark done"` and this **OnSelect**:
+
+```
+Patch(Requests, galRequests.Selected, {Status: {Value: "Done"}});
+Notify("Marked as done", NotificationType.Success);
+Back()
+```
+
 ::: try
-Add a "New request" button that runs `NewForm(frmRequest); Navigate(scrEdit)`. Hide Status on new requests so they start as New. Add the success and failure messages and a "Mark done" button. Then try to break it: no title, a date in the past, very long text, a double tap.
+Try to break it: no title, a date in the past, very long text, a double tap.
 :::
 
 ::: remember
@@ -275,6 +388,18 @@ Which fields must be required for an enquiry to be actionable, and which would o
 ## Before we move on
 
 1. You can add, edit and complete a request from the app.
+
+## You should now see
+
+- A thank you message after saving.
+- No Status box on a new request, but one when editing.
+- Save is greyed out while a required field is empty.
+- Mark done changes the status in the list.
+
+## If it didn't work
+
+- **The Status card won't change:** select the card itself, not the box inside it.
+- **"That did not save":** read the rest of the message. It usually names the field.
 ???
 What does SubmitForm do?
 + Validates the form and saves its record to the data source
@@ -333,6 +458,16 @@ A manager's "overdue" screen shows 12 but the truth is 40. What might be happeni
 ## Before we move on
 
 1. A colleague has successfully used your app. That's our first real milestone.
+
+## You should now see
+
+- A colleague can open the app, see requests and add one.
+
+## If it didn't work
+
+- **They can't open the app:** share it with them from the app's **Share** option.
+- **The app opens but is empty or shows errors:** they need permission to the SharePoint site or lists too.
+- **The row limit setting:** look in the app's **Settings**, under General. Put it back to 500 afterwards.
 ???
 A non-delegable filter runs on a list of 6,000 items with the default settings. What happens?
 + Only the first 500 records are considered, so matches can be missed without an error

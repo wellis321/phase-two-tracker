@@ -17,10 +17,10 @@ Write down **who** is asking, **what** they need to decide and **how often**. Fo
 
 ## Record what we want to measure
 
-We can't report time taken unless we record it. Add a **CompletedOn** date column to Requests (rename it "Completed on"). Then change your "Mark done" button:
+We can't report time taken unless we record it. Add a **CompletedOn** date column to Requests (rename it "Completed on"). Then, on `scrDetail`, change the first line of your "Mark done" button, keeping the lines after it:
 
 ```
-Patch(Requests, galRequests.Selected, {Status: {Value: "Done"}, 'Completed on': Today()})
+Patch(Requests, galRequests.Selected, {Status: {Value: "Done"}, 'Completed on': Today()});
 ```
 
 Don't rely on "Modified", which changes with any edit.

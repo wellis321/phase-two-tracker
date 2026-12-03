@@ -12,7 +12,9 @@ Each **row** is one thing and each **column** one fact about it. No "Smith, urge
 
 ## Build the Requests list
 
-Create a list called **Requests**, on a site where you're allowed to experiment or in "My lists", with these columns:
+1. Open a SharePoint **team site** where you're allowed to create lists. Use one that no other learner is building these lists on, or your names will clash.
+2. Choose **New**, then **List**, then a **blank list**, and call it **Requests**.
+3. Use **Add column** to create each of these:
 
 - **Title** (single line of text): a short summary.
 - **Details** (multiple lines, plain text).
@@ -43,6 +45,16 @@ For a repairs enquiry, which facts should be choices rather than free text? What
 
 1. The list exists with the column names exactly as above.
 2. It holds eight test rows.
+
+## You should now see
+
+- A Requests list with these columns and eight rows.
+- New rows show Status as New without you choosing it.
+
+## If it didn't work
+
+- **You can't create a list:** you don't have edit rights on that site. Ask its owner, or use another team site.
+- **A column name is wrong:** delete it and create it again while the list is still small.
 ???
 Why use a choice column for Status?
 + It keeps values consistent so they can be filtered, counted and used in automations
@@ -71,11 +83,13 @@ Create a **Categories** list with **Title** and **Owner** (person), and four row
 
 A column can't simply be switched from choice to lookup, so in Requests **delete** the Category choice column and add a new **lookup** column called Category pointing at Categories. Set it again on your test rows.
 
+To add it: **Add column**, then **Lookup**. If you don't see Lookup, open **List settings**, choose **Create column**, pick **Lookup**, then the **Categories** list and its **Title** column.
+
 ![One category linked to many requests; changing the category owner updates every linked request](local:pp-relationships.svg)
 
 This is **one-to-many**: one category, many requests. Each request holds a **pointer**, not a copy.
 
-Then create **Resources** with Title, Description, Link (hyperlink), Category (lookup) and **ReviewDate** (rename it "Review date"). Add six made-up resources, two with a review date in the past.
+Then create **Resources** with Title, Description, Link (hyperlink), Category (lookup) and **ReviewDate** (rename it "Review date"). Add six made-up resources, give **every one a Category**, and give two a review date in the past and the rest a date well in the future.
 
 ## Know the limits
 
@@ -96,6 +110,15 @@ Trades, areas and contractors could each be a list. Which have details of their 
 
 1. Three lists: Requests, Categories, Resources.
 2. Two resources are out of date on purpose.
+
+## You should now see
+
+- Picking a Category on a request offers your four categories.
+- Every resource has a category and a review date.
+
+## If it didn't work
+
+- **Lookup offers nothing:** Categories has no rows, or is on a different site. Both lists must be on the same site.
 ???
 What does a lookup column store?
 + A link to a row in another list
@@ -195,6 +218,14 @@ At 50 enquiries a day, how many weeks until one list passes 5,000?
 ## Before we move on
 
 1. Status and Category are indexed. The foundation is ready for the app.
+
+## You should now see
+
+- Status and Category listed under indexed columns.
+
+## If it didn't work
+
+- **You can't find the setting:** open the gear icon, then **List settings**, and look below the column list for **Indexed columns**. You need rights to change list settings.
 ???
 Why add an index to the Status column?
 + So large lists can be filtered by it without hitting the threshold

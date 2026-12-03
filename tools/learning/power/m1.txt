@@ -18,7 +18,7 @@ Across this course we'll build one thing, a **Team Hub**, a piece at a time. Eve
 
 - **Power Apps** gives us the screens people use to see and change information, on a phone, tablet or browser.
 - **Power Automate** does the work in the background: when something happens, it sends the message or asks for the approval.
-- **Power Pages** lets us build a website that people **outside** the organisation can use. I believe we have it, and we'll confirm that before we rely on it.
+- **Power Pages** lets us build a website that people **outside** the organisation can use. We have licences for it.
 - **Power BI** makes dashboards. As far as I know we **don't** have it, so we'll make our own summaries another way.
 - **Copilot Studio** makes chat assistants. We'll only touch on it at the end.
 
